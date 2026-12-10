@@ -3,877 +3,2616 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FreeSearch (Frosya) — Скачать для Windows и Android</title>
-    <!-- Font Awesome для иконок -->
+    <title>Fortakich Games — Библиотека</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&display=swap" rel="stylesheet">
     <style>
-        /* ===== СБРОС И БАЗОВЫЕ СТИЛИ ===== */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
-        /* ===== CSS-ПЕРЕМЕННЫЕ (ТЁМНАЯ ТЕМА ПО УМОЛЧАНИЮ) ===== */
         :root {
-            --bg-start: #0b0e1a;
-            --bg-end: #1a1f2e;
-            --card-bg: rgba(255, 255, 255, 0.04);
-            --card-border: rgba(255, 255, 255, 0.08);
-            --text-primary: #e4e6f0;
-            --text-secondary: #9aa3b8;
-            --text-muted: #6b7280;
-            --accent: #4dd8ff;
-            --accent-glow: rgba(77, 216, 255, 0.3);
-            --btn-win-start: #00c2ff;
-            --btn-win-end: #0077ff;
-            --btn-android-start: #3ddc84;
-            --btn-android-end: #0f9d58;
-            --shadow-color: rgba(0, 140, 255, 0.5);
-            --section-border: rgba(255, 255, 255, 0.06);
-            --feature-bg: rgba(255, 255, 255, 0.03);
-            --feature-hover: rgba(255, 255, 255, 0.06);
+            --bg-deep: #05080f;
+            --bg-mid: #0b1220;
+            --bg-card: rgba(20, 30, 48, 0.7);
+            --border: rgba(102, 192, 244, 0.15);
+            --text: #e4e6f0;
+            --text-dim: #8b95ab;
+            --accent: #66c0f4;
+            --accent-glow: rgba(102, 192, 244, 0.4);
+            --accent-strong: #1a9fff;
+            --green: #3ddc84;
+            --btn-green-start: #4c6b22;
+            --btn-green-end: #6b8c2a;
         }
 
-        /* ===== СВЕТЛАЯ ТЕМА ===== */
         body.light-theme {
-            --bg-start: #eef2ff;
-            --bg-end: #dbe4ff;
-            --card-bg: rgba(255, 255, 255, 0.75);
-            --card-border: rgba(0, 0, 0, 0.08);
-            --text-primary: #1a1f2e;
-            --text-secondary: #4a5568;
-            --text-muted: #718096;
-            --accent: #0077ff;
-            --accent-glow: rgba(0, 119, 255, 0.2);
-            --btn-win-start: #0077ff;
-            --btn-win-end: #0055cc;
-            --btn-android-start: #0f9d58;
-            --btn-android-end: #0b7a44;
-            --shadow-color: rgba(0, 100, 255, 0.3);
-            --section-border: rgba(0, 0, 0, 0.06);
-            --feature-bg: rgba(0, 0, 0, 0.02);
-            --feature-hover: rgba(0, 0, 0, 0.04);
+            --bg-deep: #e6ecff;
+            --bg-mid: #f5f8ff;
+            --bg-card: rgba(255, 255, 255, 0.8);
+            --border: rgba(0, 119, 255, 0.2);
+            --text: #0e1626;
+            --text-dim: #55617a;
         }
+
+        html, body { height: 100%; }
 
         body {
             font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-            background: linear-gradient(135deg, var(--bg-start) 0%, var(--bg-end) 100%);
-            color: var(--text-primary);
-            line-height: 1.6;
+            background: var(--bg-deep);
+            color: var(--text);
             min-height: 100vh;
-            padding: 1.5rem;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+            overflow-x: hidden;
             transition: background 0.5s ease, color 0.3s ease;
         }
 
-        .container {
-            max-width: 1100px;
-            width: 100%;
-            margin: 0 auto;
+        body.no-animations *,
+        body.no-animations *::before,
+        body.no-animations *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+        }
+        body.no-blur .topbar,
+        body.no-blur .settings-window,
+        body.no-blur .toast,
+        body.no-blur .splash-enter-btn,
+        body.no-blur .btn-ghost,
+        body.no-blur .hero-tag,
+        body.no-blur .theme-toggle,
+        body.no-blur .ai-modal-content {
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
         }
 
-        /* ===== ПЕРЕКЛЮЧАТЕЛЬ ТЕМЫ ===== */
-        .theme-toggle {
+        /* ============ ЗАСТАВКА ============ */
+        .splash {
             position: fixed;
-            top: 1.5rem;
-            right: 1.5rem;
-            width: 48px;
-            height: 48px;
-            border-radius: 50%;
-            background: var(--card-bg);
-            backdrop-filter: blur(12px);
-            border: 1px solid var(--card-border);
-            color: var(--text-primary);
-            font-size: 1.2rem;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.3s ease;
-            z-index: 100;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-        }
-
-        .theme-toggle:hover {
-            transform: scale(1.1) rotate(15deg);
-            border-color: var(--accent);
-            box-shadow: 0 8px 20px var(--accent-glow);
-        }
-
-        /* ===== КАРТОЧКА ===== */
-        .card {
-            background: var(--card-bg);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid var(--card-border);
-            border-radius: 32px;
-            padding: 2.5rem 2rem;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-
-        .card:hover {
-            box-shadow: 0 30px 60px -12px var(--accent-glow);
-        }
-
-        /* ===== ЗАГОЛОВОК ===== */
-        .header {
+            inset: 0;
+            z-index: 9999;
             display: flex;
             flex-direction: column;
             align-items: center;
-            text-align: center;
-            margin-bottom: 2rem;
-            animation: fadeInUp 0.8s ease-out;
-        }
-
-        .badge {
-            display: inline-block;
-            background: var(--accent-glow);
-            color: var(--accent);
-            font-size: 0.8rem;
-            font-weight: 600;
-            letter-spacing: 1px;
-            padding: 0.35rem 1rem;
-            border-radius: 100px;
-            border: 1px solid var(--accent-glow);
-            margin-bottom: 1rem;
-            text-transform: uppercase;
-            animation: pulse 3s ease-in-out infinite;
-        }
-
-        h1 {
-            font-size: 2.8rem;
-            font-weight: 700;
-            background: linear-gradient(135deg, #ffffff 0%, #a0c8ff 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            margin-bottom: 0.5rem;
-            line-height: 1.2;
-            background-size: 200% 200%;
-            animation: gradientShift 4s ease infinite;
-        }
-
-        body.light-theme h1 {
-            background: linear-gradient(135deg, #1a1f2e 0%, #0055cc 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .subtitle {
-            font-size: 1.1rem;
-            color: var(--text-secondary);
-            max-width: 700px;
-            margin-bottom: 1.5rem;
-        }
-
-        /* ===== КНОПКИ СКАЧИВАНИЯ ===== */
-        .download-buttons {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 1rem;
             justify-content: center;
-            margin-bottom: 0.75rem;
-        }
-
-        .download-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.75rem;
-            background: linear-gradient(135deg, var(--btn-win-start) 0%, var(--btn-win-end) 100%);
-            color: #ffffff;
-            font-size: 1.15rem;
-            font-weight: 700;
-            padding: 1rem 2rem;
-            border-radius: 60px;
-            text-decoration: none;
-            border: none;
-            cursor: pointer;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            box-shadow: 0 10px 30px -8px var(--shadow-color);
-            position: relative;
+            background: radial-gradient(ellipse at center, #0a1a2e 0%, #05080f 70%, #000 100%);
             overflow: hidden;
-            min-width: 240px;
-            justify-content: center;
-            animation: fadeInUp 0.8s ease-out 0.2s both;
+            transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.4, 0, 0.2, 1),
+                        filter 0.7s ease, visibility 0.7s ease;
         }
-
-        .download-btn::after {
-            content: '';
+        .splash.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: scale(1.08);
+            filter: blur(8px);
+        }
+        .splash-canvas {
             position: absolute;
-            top: 0;
-            left: -100%;
+            inset: 0;
             width: 100%;
             height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
-            transition: left 0.6s ease;
+            pointer-events: none;
+            z-index: 0;
         }
-
-        .download-btn:hover:not(:disabled) {
-            transform: translateY(-3px) scale(1.02);
-            box-shadow: 0 20px 40px -8px var(--shadow-color);
+        .splash-flash {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at center,
+                rgba(102, 192, 244, 0.9) 0%,
+                rgba(102, 192, 244, 0.25) 30%,
+                transparent 65%);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 1;
         }
-
-        .download-btn:hover:not(:disabled)::after {
-            left: 100%;
+        .splash-flash.fire { animation: flashBurst 0.9s ease-out; }
+        @keyframes flashBurst {
+            0%   { opacity: 1; transform: scale(0.3); }
+            100% { opacity: 0; transform: scale(2.6); }
         }
-
-        .download-btn i {
-            font-size: 1.3rem;
-        }
-
-        .download-btn.apk-btn {
-            background: linear-gradient(135deg, var(--btn-android-start) 0%, var(--btn-android-end) 100%);
-            box-shadow: 0 10px 30px -8px rgba(15, 157, 88, 0.6);
-            animation-delay: 0.4s;
-        }
-
-        .download-btn.apk-btn:hover:not(:disabled) {
-            box-shadow: 0 20px 40px -8px rgba(15, 157, 88, 0.8);
-        }
-
-        .download-note {
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            margin-top: 0.5rem;
-            max-width: 600px;
-            margin-left: auto;
-            margin-right: auto;
-            animation: fadeInUp 0.8s ease-out 0.6s both;
-        }
-
-        .download-note a {
-            color: var(--accent);
-            text-decoration: none;
-            border-bottom: 1px dashed var(--accent-glow);
-            transition: border-color 0.2s;
-        }
-
-        .download-note a:hover {
-            border-bottom-color: var(--accent);
-        }
-
-        /* ===== СЕКЦИИ ===== */
-        .section {
-            margin-top: 2.5rem;
-            padding-top: 2rem;
-            border-top: 1px solid var(--section-border);
-        }
-
-        .section-title {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            font-size: 1.3rem;
-            font-weight: 600;
-            color: var(--text-primary);
-            margin-bottom: 1.2rem;
-        }
-
-        .section-title i {
-            color: var(--accent);
-            font-size: 1.3rem;
-            width: 1.75rem;
-            text-align: center;
-        }
-
-        /* ===== КАРТОЧКИ ХАРАКТЕРИСТИК ВЕРСИЙ ===== */
-        .version-cards {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 1.5rem;
-            margin-top: 0.5rem;
-        }
-
-        .version-card {
-            background: var(--feature-bg);
-            backdrop-filter: blur(8px);
-            border: 1px solid var(--card-border);
-            border-radius: 24px;
-            padding: 1.8rem 1.5rem;
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .version-card::before {
+        .splash::before {
             content: '';
             position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 4px;
-            background: linear-gradient(90deg, var(--accent), #a855f7, var(--accent));
-            background-size: 200% 100%;
-            opacity: 0;
-            transition: opacity 0.3s;
-            animation: gradientShift 3s linear infinite;
-        }
-
-        .version-card:hover::before {
-            opacity: 1;
-        }
-
-        .version-card:hover {
-            transform: translateY(-6px);
-            box-shadow: 0 20px 40px -12px var(--shadow-color);
-            border-color: var(--accent);
-        }
-
-        .version-card .version-icon {
-            font-size: 2.5rem;
-            margin-bottom: 0.75rem;
-            display: block;
-            animation: float 3s ease-in-out infinite;
-        }
-
-        .version-card h3 {
-            font-size: 1.3rem;
-            margin-bottom: 0.25rem;
-            color: var(--text-primary);
-        }
-
-        .version-card .version-tag {
-            display: inline-block;
-            font-size: 0.75rem;
-            font-weight: 600;
-            padding: 0.2rem 0.7rem;
-            border-radius: 100px;
-            background: var(--accent-glow);
-            color: var(--accent);
-            border: 1px solid var(--accent-glow);
-            margin-bottom: 0.75rem;
-        }
-
-        .version-card ul {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-        }
-
-        .version-card ul li {
-            display: flex;
-            align-items: flex-start;
-            gap: 0.6rem;
-            font-size: 0.9rem;
-            color: var(--text-secondary);
-        }
-
-        .version-card ul li i {
-            color: var(--accent);
-            margin-top: 0.2rem;
-            font-size: 0.85rem;
-            width: 1rem;
-            text-align: center;
-            flex-shrink: 0;
-        }
-
-        .version-card ul li strong {
-            color: var(--text-primary);
-        }
-
-        /* ===== СЕТКА ФУНКЦИЙ ===== */
-        .features-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 1rem;
-            margin-top: 0.5rem;
-        }
-
-        .feature-item {
-            display: flex;
-            align-items: flex-start;
-            gap: 0.85rem;
-            background: var(--feature-bg);
-            border-radius: 16px;
-            padding: 1rem 1.2rem;
-            border: 1px solid var(--card-border);
-            transition: all 0.3s ease;
-        }
-
-        .feature-item:hover {
-            background: var(--feature-hover);
-            border-color: var(--accent);
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px -8px var(--accent-glow);
-        }
-
-        .feature-item i {
-            font-size: 1.3rem;
-            color: var(--accent);
-            margin-top: 0.15rem;
-            flex-shrink: 0;
-            width: 1.6rem;
-            text-align: center;
-        }
-
-        .feature-item span {
-            font-size: 0.95rem;
-            color: var(--text-secondary);
-        }
-
-        .feature-item strong {
-            color: var(--text-primary);
-            font-weight: 600;
-        }
-
-        /* ===== ТРЕБОВАНИЯ ===== */
-        .requirements-list {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 0.6rem;
-        }
-
-        .requirements-list li {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            font-size: 0.95rem;
-            color: var(--text-secondary);
-        }
-
-        .requirements-list li i {
-            color: var(--accent);
-            width: 1.4rem;
-            text-align: center;
-            font-size: 1rem;
-        }
-
-        /* ===== ИНФО О СОЗДАТЕЛЕ ===== */
-        .author-card {
-            display: flex;
-            align-items: center;
-            gap: 1.2rem;
-            background: var(--feature-bg);
-            border-radius: 20px;
-            padding: 1.2rem 1.5rem;
-            border: 1px solid var(--card-border);
-            margin-top: 0.5rem;
-            transition: all 0.3s ease;
-        }
-
-        .author-card:hover {
-            border-color: var(--accent);
-            box-shadow: 0 8px 25px -10px var(--accent-glow);
-        }
-
-        .author-avatar {
-            width: 56px;
-            height: 56px;
+            width: 700px;
+            height: 700px;
             border-radius: 50%;
-            background: linear-gradient(135deg, var(--btn-win-start), var(--btn-win-end));
+            background: radial-gradient(circle, rgba(102, 192, 244, 0.18) 0%, transparent 60%);
+            animation: splashPulse 4s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .splash::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image:
+                radial-gradient(circle at 20% 30%, rgba(26, 159, 255, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(61, 220, 132, 0.06) 0%, transparent 40%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        .splash-content {
+            position: relative;
+            z-index: 3;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 2rem;
+            animation: splashIn 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .splash-logo-stage {
+            position: relative;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            width: 200px;
+            height: 200px;
+        }
+        .splash-halo {
+            position: absolute;
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            border: 2px solid rgba(102, 192, 244, 0.35);
+            opacity: 0;
+            pointer-events: none;
+        }
+        .splash.intro-playing .splash-halo { animation: haloExpand 1.2s ease-out 0.15s both; }
+        .splash.intro-playing .splash-halo.h2 { animation: haloExpand 1.5s ease-out 0.35s both; }
+        @keyframes haloExpand {
+            0%   { transform: scale(0.4); opacity: 0.9; border-color: rgba(102,192,244,0.9); }
+            100% { transform: scale(2.6); opacity: 0;   border-color: rgba(102,192,244,0); }
+        }
+        
+        /* SVG Логотип (h.html) */
+        .splash-logo-svg {
+            width: 120px;
+            height: 120px;
+            position: relative;
+            z-index: 2;
+            filter: drop-shadow(0 12px 28px rgba(99, 102, 241, 0.35));
+        }
+        .splash.intro-playing .splash-logo-svg {
+            animation: logoBurst 0.75s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+        }
+        @keyframes logoBurst {
+            0%   { opacity: 0; transform: scale(0.15) rotate(-20deg); filter: blur(20px); }
+            60%  { opacity: 1; transform: scale(1.15) rotate(0);     filter: blur(0); }
+            100% { opacity: 1; transform: scale(1) rotate(0); }
+        }
+
+        /* Анимация линий SVG */
+        .line-draw {
+            stroke-dasharray: 800;
+            stroke-dashoffset: 800;
+            fill-opacity: 0;
+        }
+        .splash.intro-playing .line-draw {
+            animation: drawLine 1.5s ease-in-out forwards, fillLogo 0.6s ease-in-out 1.2s forwards;
+        }
+        @keyframes drawLine {
+            to { stroke-dashoffset: 0; }
+        }
+        @keyframes fillLogo {
+            to { fill-opacity: 1; }
+        }
+
+        .splash-title {
+            font-family: 'Montserrat', system-ui, sans-serif;
+            font-size: 3.6rem;
+            font-weight: 900;
+            letter-spacing: 0.02em;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #ffffff 0%, #818CF8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(0 4px 30px rgba(99, 102, 241, 0.4));
+            opacity: 0.55;
+            transition: opacity 0.4s ease;
+        }
+        .splash.intro-playing .splash-title { animation: titleIn 0.6s ease 0.35s both; }
+        .splash.intro-done .splash-title { opacity: 1; }
+        @keyframes titleIn {
+            from { opacity: 0; transform: translateY(24px); letter-spacing: 6px; }
+            to   { opacity: 1; transform: translateY(0);   letter-spacing: 0.02em; }
+        }
+        .splash-subtitle {
+            font-family: 'Montserrat', system-ui, sans-serif;
+            font-size: 1rem;
+            color: #818CF8;
+            letter-spacing: 5px;
+            text-transform: uppercase;
             font-weight: 700;
+            margin-bottom: 2.5rem;
+            opacity: 0.35;
+            transition: opacity 0.4s ease;
+        }
+        .splash.intro-playing .splash-subtitle { animation: subtitleIn 0.6s ease 0.65s both; }
+        .splash.intro-done .splash-subtitle { opacity: 0.85; }
+        @keyframes subtitleIn {
+            from { opacity: 0; transform: translateY(14px); }
+            to   { opacity: 0.85; transform: translateY(0); }
+        }
+        .splash-progress {
+            width: 280px;
+            height: 3px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.08);
+            overflow: hidden;
+            margin-bottom: 1.75rem;
+        }
+        .splash-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent), var(--accent-strong));
+            border-radius: 10px;
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+        .splash.intro-playing .splash-progress-fill { animation: progressFill 1.6s cubic-bezier(0.4, 0, 0.2, 1) 0.3s both; }
+        .splash.intro-done .splash-progress-fill { width: 100%; }
+        @keyframes progressFill {
+            from { width: 0%; } to { width: 100%; }
+        }
+        .splash-enter-btn {
+            padding: 1rem 2.6rem;
+            border-radius: 60px;
+            border: 2px solid rgba(102, 192, 244, 0.45);
+            background: rgba(26, 159, 255, 0.15);
             color: #fff;
-            flex-shrink: 0;
-            transition: transform 0.3s ease;
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.65rem;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px -10px rgba(26, 159, 255, 0.5);
+            font-family: inherit;
         }
-
-        .author-card:hover .author-avatar {
-            transform: scale(1.1) rotate(5deg);
+        .splash.intro-playing .splash-enter-btn { animation: btnIn 0.5s ease 1.7s both; }
+        .splash.intro-done .splash-enter-btn { opacity: 1; transform: translateY(0); }
+        @keyframes btnIn {
+            from { opacity: 0; transform: translateY(18px); }
+            to   { opacity: 1; transform: translateY(0); }
         }
-
-        .author-info h3 {
-            font-size: 1.05rem;
-            font-weight: 600;
-            color: var(--text-primary);
-            margin-bottom: 0.15rem;
+        .splash-enter-btn:hover:not(:disabled),
+        .splash-enter-btn.kb-focus {
+            border-color: rgba(255, 255, 255, 0.85);
+            background: rgba(26, 159, 255, 0.32);
+            box-shadow: 0 0 40px var(--accent-glow), 0 15px 40px -10px rgba(26, 159, 255, 0.75);
+            transform: translateY(-3px) scale(1.04);
         }
-
-        .author-info p {
+        .splash-enter-btn:disabled { cursor: wait; opacity: 0.55; transform: none !important; }
+        .splash-enter-btn i { transition: transform 0.3s ease; }
+        .splash-enter-btn:hover:not(:disabled) i { transform: translateX(4px); }
+        .splash-hint {
             font-size: 0.85rem;
-            color: var(--text-secondary);
+            color: rgba(200, 210, 230, 0.5);
+            margin-top: 1.5rem;
+            letter-spacing: 0.5px;
+            min-height: 1.6em;
+        }
+        .splash-hint kbd {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 1.8em;
+            height: 1.8em;
+            padding: 0 0.5em;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.22);
+            border-bottom-width: 2px;
+            border-radius: 5px;
+            font-family: inherit;
+            font-size: 0.78em;
+            font-weight: 700;
+            color: #e4e6f0;
+            margin: 0 0.15em;
+        }
+        .splash-footer {
+            position: absolute;
+            bottom: 2rem;
+            left: 0; right: 0;
+            text-align: center;
+            font-size: 0.75rem;
+            color: #4a5568;
+            letter-spacing: 1px;
+            z-index: 2;
+        }
+        @keyframes splashIn {
+            from { opacity: 0; transform: scale(0.9) translateY(30px); }
+            to   { opacity: 1; transform: scale(1)   translateY(0); }
+        }
+        @keyframes splashPulse {
+            0%, 100% { transform: scale(1);    opacity: 0.7; }
+            50%      { transform: scale(1.15); opacity: 1; }
         }
 
-        .author-info a {
-            color: var(--accent);
-            text-decoration: none;
-            font-size: 0.85rem;
-            transition: color 0.2s;
+        .main-wrap { opacity: 0; transition: opacity 0.8s ease 0.2s; }
+        .main-wrap.visible { opacity: 1; }
+
+        .bg-glow {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background:
+                radial-gradient(ellipse 80% 50% at 20% 0%, var(--accent-glow), transparent 60%),
+                radial-gradient(ellipse 60% 40% at 90% 100%, rgba(61, 220, 132, 0.1), transparent 60%);
+            transition: background 1s ease;
         }
 
-        .author-info a:hover {
-            color: var(--accent);
-            text-decoration: underline;
+        /* ===== ВЕРХНЯЯ ПАНЕЛЬ ===== */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.9rem 2rem;
+            background: rgba(5, 8, 15, 0.65);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+        }
+        body.light-theme .topbar { background: rgba(255,255,255,0.65); }
+
+        .logo {
+            display: flex; align-items: center; gap: 0.75rem;
+            font-size: 1.2rem; font-weight: 800; letter-spacing: 0.5px;
+            font-family: 'Montserrat', system-ui, sans-serif;
+        }
+        .logo svg {
+            width: 36px; height: 36px;
+            filter: drop-shadow(0 0 10px rgba(99, 102, 241, 0.4));
+        }
+        .logo span {
+            background: linear-gradient(135deg, #fff 0%, #818CF8 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-transform: uppercase;
+        }
+        body.light-theme .logo span {
+            background: linear-gradient(135deg, #0e1626 0%, #6366F1 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .topbar-actions { display: flex; gap: 0.5rem; align-items: center; }
+
+        .theme-toggle {
+            width: 42px; height: 42px; border-radius: 50%;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text); font-size: 1.05rem; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.3s ease; backdrop-filter: blur(10px);
+            font-family: inherit;
+        }
+        .theme-toggle:hover, .theme-toggle.kb-focus {
+            transform: scale(1.1) rotate(20deg);
+            border-color: var(--accent);
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+        #settingsBtn:hover { transform: scale(1.1) rotate(90deg); }
+
+        /* ===== HERO ===== */
+        .hero {
+            position: relative;
+            z-index: 1;
+            margin: 1.5rem auto 0;
+            max-width: 1400px;
+            padding: 0 1.5rem;
+            min-height: 520px;
+            display: flex;
+            align-items: flex-end;
+            border-radius: 28px;
+            overflow: hidden;
+            transition: background 0.9s ease;
+            isolation: isolate;
+        }
+        .hero::before {
+            content: ''; position: absolute; inset: 0;
+            background: inherit; filter: brightness(0.45) saturate(1.2);
+            z-index: -2; transition: inherit;
+        }
+        .hero::after {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(to top, var(--bg-deep) 5%, rgba(5,8,15,0.55) 45%, transparent 85%),
+                        linear-gradient(to right, rgba(5,8,15,0.85) 0%, transparent 60%);
+            z-index: -1; transition: background 0.9s ease;
+        }
+        body.light-theme .hero::after {
+            background: linear-gradient(to top, var(--bg-deep) 5%, rgba(245,248,255,0.55) 45%, transparent 85%),
+                        linear-gradient(to right, rgba(245,248,255,0.85) 0%, transparent 60%);
+        }
+        .hero.cover-freesearch { background: radial-gradient(circle at 75% 35%, #1a6fb5 0%, #0a2a4a 45%, #040810 100%); }
+        .hero.cover-freesearch::before { background-image: radial-gradient(circle at 75% 35%, #1a6fb5 0%, #0a2a4a 45%, #040810 100%); }
+        .hero.cover-essence { background: radial-gradient(circle at 70% 30%, #3d6b2a 0%, #1a3a12 55%, #0a1408 100%); }
+        .hero.cover-essence::before { background-image: radial-gradient(circle at 70% 30%, #3d6b2a 0%, #1a3a12 55%, #0a1408 100%); }
+
+        .hero-cover-icon {
+            position: absolute;
+            top: 8%; right: 6%;
+            font-size: 14rem;
+            opacity: 0.12;
+            color: #fff;
+            z-index: -1;
+            filter: blur(2px);
+            transition: all 0.9s ease;
+            animation: floatIcon 6s ease-in-out infinite;
+        }
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            padding: 3rem 2.5rem;
+            max-width: 720px;
+            animation: heroIn 0.7s ease both;
+        }
+        .hero-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+        .hero-tag {
+            font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 0.6px; padding: 0.3rem 0.9rem; border-radius: 100px;
+            background: rgba(102, 192, 244, 0.18); color: var(--accent);
+            border: 1px solid rgba(102, 192, 244, 0.35);
+            backdrop-filter: blur(6px);
+        }
+        .hero-tag.t-green { background: rgba(61, 220, 132, 0.18); color: var(--green); border-color: rgba(61, 220, 132, 0.35); }
+        .hero-tag.t-orange { background: rgba(245, 166, 35, 0.18); color: #f5a623; border-color: rgba(245, 166, 35, 0.35); }
+
+        .hero-title {
+            font-family: 'Montserrat', system-ui, sans-serif;
+            font-size: 3.4rem; font-weight: 900; line-height: 1.05;
+            letter-spacing: -1px; margin-bottom: 0.75rem;
+            text-shadow: 0 4px 30px rgba(0,0,0,0.6);
+        }
+        .hero-title .sub { font-weight: 300; font-size: 1.6rem; opacity: 0.7; }
+        .hero-desc {
+            font-size: 1.05rem; line-height: 1.7; color: var(--text-dim);
+            margin-bottom: 1.75rem; max-width: 600px;
+            text-shadow: 0 2px 15px rgba(0,0,0,0.5);
+        }
+        body.light-theme .hero-desc { color: #3a4560; text-shadow: none; }
+        .hero-actions { display: flex; flex-wrap: wrap; gap: 0.9rem; }
+
+        /* ===== КНОПКИ ===== */
+        .btn {
+            display: inline-flex; align-items: center; gap: 0.6rem;
+            padding: 0.9rem 1.8rem; border-radius: 60px;
+            font-size: 0.95rem; font-weight: 700;
+            text-decoration: none; border: none; cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative; overflow: hidden; white-space: nowrap;
+            font-family: inherit;
+        }
+        .btn::after {
+            content: ''; position: absolute; top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.6s ease;
+        }
+        .btn:hover::after { left: 100%; }
+        .btn:hover { transform: translateY(-3px) scale(1.03); }
+        .btn:active { transform: translateY(0) scale(0.98); }
+        .btn-play {
+            background: linear-gradient(135deg, var(--accent-strong) 0%, #0d6efd 100%);
+            color: #fff;
+            box-shadow: 0 10px 30px -8px rgba(26, 159, 255, 0.7);
+        }
+        .btn-play:hover { box-shadow: 0 18px 40px -8px rgba(26, 159, 255, 0.9); }
+        .btn-dl {
+            background: linear-gradient(135deg, var(--btn-green-start) 0%, var(--btn-green-end) 100%);
+            color: #fff;
+            box-shadow: 0 10px 30px -8px rgba(76, 107, 34, 0.7);
+        }
+        .btn-dl:hover { box-shadow: 0 18px 40px -8px rgba(107, 140, 42, 0.9); }
+        .btn-ai {
+            background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
+            color: #fff;
+            box-shadow: 0 10px 30px -8px rgba(99, 102, 241, 0.7);
+        }
+        .btn-ai:hover { box-shadow: 0 18px 40px -8px rgba(99, 102, 241, 0.9); }
+        .btn-ghost {
+            background: rgba(255,255,255,0.08);
+            color: var(--text);
+            border: 1px solid var(--border);
+            backdrop-filter: blur(10px);
+        }
+        .btn-ghost:hover { border-color: var(--accent); background: rgba(102, 192, 244, 0.12); }
+        .btn.kb-focus {
+            outline: 3px solid var(--accent);
+            outline-offset: 4px;
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 0 30px var(--accent-glow), 0 15px 40px -8px rgba(26,159,255,0.6);
+            animation: kbPulse 1.5s ease-in-out infinite;
+        }
+
+        .local-badge {
+            margin-left: 0.35rem;
+            padding: 0.15rem 0.5rem;
+            background: rgba(61, 220, 132, 0.25);
+            color: #7fffb2;
+            font-size: 0.62rem;
+            font-weight: 800;
+            border-radius: 100px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border: 1px solid rgba(61, 220, 132, 0.4);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        .local-badge i { font-size: 0.6rem; }
+        body.light-theme .local-badge { color: #0a6b30; }
+
+        /* ===== КАРУСЕЛЬ ===== */
+        .carousel-section {
+            position: relative; z-index: 1;
+            max-width: 1400px;
+            margin: 2.5rem auto 0;
+            padding: 0 1.5rem;
+        }
+        .carousel-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        .carousel-title {
+            font-size: 1.15rem; font-weight: 700; color: var(--text);
+            display: flex; align-items: center; gap: 0.6rem;
+        }
+        .carousel-title i { color: var(--accent); }
+        .carousel-nav { display: flex; gap: 0.5rem; }
+        .carousel-arrow {
+            width: 40px; height: 40px; border-radius: 50%;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text); cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.25s ease;
+            backdrop-filter: blur(10px);
+            font-family: inherit;
+        }
+        .carousel-arrow:hover, .carousel-arrow.kb-focus {
+            background: rgba(102,192,244,0.15);
+            border-color: var(--accent);
+            transform: scale(1.1);
+            box-shadow: 0 0 15px var(--accent-glow);
+            outline: none;
+        }
+        .carousel-track {
+            display: flex; gap: 2rem;
+            overflow-x: auto; scroll-behavior: smooth;
+            padding: 1rem 1rem 2.5rem 1rem;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .carousel-track::-webkit-scrollbar { display: none; }
+
+        .game-card {
+            flex: 0 0 340px;
+            height: 200px;
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 15px 35px -12px rgba(0,0,0,0.7);
+            isolation: isolate;
+        }
+        .game-card:hover,
+        .game-card.active,
+        .game-card.kb-focus { z-index: 10; }
+        .game-card:hover {
+            transform: translateY(-6px) scale(1.02);
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.9), 0 0 40px var(--accent-glow);
+            border-color: var(--accent);
+        }
+        .game-card.active {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px var(--accent), 0 20px 45px -10px var(--accent-glow);
+        }
+        .game-card.kb-focus {
+            border-color: var(--accent);
+            transform: translateY(-8px) scale(1.04);
+            box-shadow: 0 0 0 4px var(--accent), 0 30px 60px -12px var(--accent-glow);
+            animation: kbPulse 1.5s ease-in-out infinite;
+        }
+        .game-card-bg {
+            position: absolute; inset: 0; z-index: -2;
+            transition: transform 0.5s ease;
+        }
+        .game-card:hover .game-card-bg,
+        .game-card.kb-focus .game-card-bg { transform: scale(1.08); }
+        .game-card-bg.cover-freesearch { background: radial-gradient(circle at 30% 40%, #1a6fb5 0%, #0a2a4a 55%, #040810 100%); }
+        .game-card-bg.cover-essence { background: radial-gradient(circle at 70% 30%, #3d6b2a 0%, #1a3a12 55%, #0a1408 100%); }
+        .game-card::after {
+            content: ''; position: absolute; inset: 0; z-index: -1;
+            background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.2) 55%, transparent 100%);
+        }
+        .game-card-icon {
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -60%);
+            font-size: 4.5rem;
+            color: rgba(255,255,255,0.9);
+            filter: drop-shadow(0 0 25px var(--accent-glow));
+            transition: all 0.4s ease;
+        }
+        .game-card:hover .game-card-icon,
+        .game-card.kb-focus .game-card-icon { transform: translate(-50%, -65%) scale(1.15); }
+        .game-card-info {
+            position: absolute; bottom: 0; left: 0; right: 0;
+            padding: 1rem 1.2rem; z-index: 2;
+        }
+        .game-card-info h3 {
+            font-size: 1.1rem; font-weight: 800; color: #fff;
+            margin-bottom: 0.2rem; text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+            font-family: 'Montserrat', sans-serif;
+        }
+        .game-card-info p {
+            font-size: 0.75rem; color: rgba(255,255,255,0.75); font-weight: 500;
+        }
+        .game-card-badge {
+            position: absolute; top: 0.8rem; right: 0.8rem;
+            font-size: 0.62rem; font-weight: 800; text-transform: uppercase;
+            letter-spacing: 0.5px; padding: 0.25rem 0.6rem; border-radius: 100px;
+            background: rgba(61, 220, 132, 0.9); color: #05240f;
+            z-index: 3; box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+        }
+        .pixel-deco {
+            position: absolute; bottom: 0; left: 8%;
+            width: 6px; height: 32px; background: #2d4a1e;
+            box-shadow: -6px 0 0 #2d4a1e, 6px 0 0 #2d4a1e, 0 -6px 0 #3d6b2a;
+            opacity: 0.5; z-index: 0;
+        }
+        .pixel-deco.p2 { left: 22%; height: 48px; opacity: 0.35; }
+        .pixel-deco.p3 { right: 18%; left: auto; height: 38px; opacity: 0.45; }
+        .pixel-moon {
+            position: absolute; top: 15%; right: 15%;
+            width: 24px; height: 24px; border-radius: 50%;
+            background: rgba(200,220,255,0.2);
+            box-shadow: 0 0 25px rgba(200,220,255,0.15);
+            z-index: 0;
         }
 
         /* ===== ФУТЕР ===== */
         .footer {
-            margin-top: 2.5rem;
-            padding-top: 1.5rem;
-            border-top: 1px solid var(--section-border);
+            position: relative; z-index: 1;
+            max-width: 1400px; margin: 2rem auto 0;
+            padding: 1.5rem 1.5rem 2.5rem;
+            border-top: 1px solid var(--border);
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 1rem;
+            font-size: 0.82rem; color: var(--text-dim);
+        }
+        .footer a { color: var(--text-dim); text-decoration: none; transition: color 0.2s; }
+        .footer a:hover { color: var(--accent); }
+        .footer-links { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+
+        /* ============ НАСТРОЙКИ ============ */
+        .settings-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9000;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        .settings-overlay.open { opacity: 1; visibility: visible; }
+        .settings-window {
+            width: 100%;
+            max-width: 1050px;
+            height: 100%;
+            max-height: 720px;
+            background: var(--bg-mid);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            display: flex;
+            overflow: hidden;
+            box-shadow: 0 40px 100px rgba(0,0,0,0.8);
+            transform: scale(0.94);
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+        }
+        .settings-overlay.open .settings-window { transform: scale(1); }
+        .settings-sidebar {
+            width: 260px;
+            background: var(--bg-deep);
+            border-right: 1px solid var(--border);
+            padding: 1.75rem 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+            flex-shrink: 0;
+        }
+        .settings-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            padding: 0 0.75rem;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            letter-spacing: 0.5px;
+        }
+        .settings-title i { color: var(--accent); }
+        .settings-tab {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.85rem 1rem;
+            border: none;
+            background: transparent;
+            color: var(--text-dim);
+            border-radius: 10px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+        .settings-tab:hover {
+            background: rgba(102, 192, 244, 0.08);
+            color: var(--text);
+        }
+        .settings-tab.active {
+            background: rgba(102, 192, 244, 0.15);
+            color: var(--accent);
+            box-shadow: inset 3px 0 0 var(--accent);
+        }
+        .settings-tab i { width: 20px; text-align: center; font-size: 1rem; }
+        .settings-close-hint {
+            margin-top: auto;
+            padding: 0.75rem 1rem;
+            font-size: 0.72rem;
+            color: var(--text-dim);
+            opacity: 0.5;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            letter-spacing: 0.3px;
+        }
+        .settings-close-hint kbd {
+            padding: 0.15rem 0.4rem;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.18);
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+        .settings-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2rem 2.5rem;
+            scrollbar-width: thin;
+            scrollbar-color: var(--accent) transparent;
+        }
+        .settings-content::-webkit-scrollbar { width: 6px; }
+        .settings-content::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 10px;
+        }
+        .settings-section-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.5px;
+        }
+        .settings-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            flex-wrap: wrap;
-            gap: 1rem;
-            font-size: 0.85rem;
-            color: var(--text-muted);
-        }
-
-        .footer a {
-            color: var(--text-secondary);
-            text-decoration: none;
-            transition: color 0.2s;
-        }
-
-        .footer a:hover {
-            color: var(--accent);
-        }
-
-        .footer-links {
-            display: flex;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border);
             gap: 1.5rem;
+        }
+        .settings-row:last-child { border-bottom: none; }
+        .settings-row-info { flex: 1; min-width: 0; }
+        .settings-row-title { font-weight: 700; margin-bottom: 0.2rem; font-size: 0.95rem; }
+        .settings-row-desc {
+            font-size: 0.82rem;
+            color: var(--text-dim);
+            line-height: 1.4;
+            word-break: break-word;
+        }
+        .settings-control { flex-shrink: 0; }
+
+        .toggle {
+            position: relative;
+            width: 52px;
+            height: 28px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 14px;
+            cursor: pointer;
+            transition: background 0.25s ease;
+            border: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+        .toggle::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 20px;
+            height: 20px;
+            background: #fff;
+            border-radius: 50%;
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        .toggle.on { background: var(--accent-strong); border-color: var(--accent); }
+        .toggle.on::after { transform: translateX(24px); }
+
+        .settings-slider {
+            width: 200px;
+            -webkit-appearance: none;
+            appearance: none;
+            height: 6px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 3px;
+            outline: none;
+            cursor: pointer;
+        }
+        body.light-theme .settings-slider { background: rgba(0,0,0,0.1); }
+        .settings-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--accent);
+            cursor: pointer;
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+        .settings-slider::-moz-range-thumb {
+            width: 18px; height: 18px;
+            border-radius: 50%;
+            background: var(--accent);
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        .accent-grid { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+        .accent-swatch {
+            width: 32px; height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+        .accent-swatch:hover { transform: scale(1.15); }
+        .accent-swatch.selected {
+            border-color: #fff;
+            box-shadow: 0 0 0 2px var(--text), 0 0 15px currentColor;
+            transform: scale(1.1);
+        }
+
+        .file-status {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.7rem 0.9rem;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.03);
+            margin-bottom: 0.5rem;
+            font-size: 0.85rem;
+            border: 1px solid transparent;
+        }
+        body.light-theme .file-status { background: rgba(0,0,0,0.03); }
+        .file-status.found {
+            color: var(--green);
+            border-color: rgba(61, 220, 132, 0.3);
+            background: rgba(61, 220, 132, 0.06);
+        }
+        .file-status.missing { color: var(--text-dim); }
+        .file-status i { width: 16px; text-align: center; flex-shrink: 0; }
+
+        .settings-btn {
+            padding: 0.65rem 1.3rem;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--accent-strong) 0%, #0d6efd 100%);
+            color: #fff;
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.88rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+        }
+        .settings-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px -4px rgba(26,159,255,0.6);
+        }
+        .settings-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .settings-btn.secondary {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+        .settings-btn.secondary:hover:not(:disabled) {
+            background: rgba(255,255,255,0.15);
+            box-shadow: none;
+        }
+        .settings-btn.danger {
+            background: rgba(255, 68, 68, 0.12);
+            border: 1px solid rgba(255, 68, 68, 0.35);
+            color: #ff8080;
+        }
+        .settings-btn.danger:hover:not(:disabled) {
+            background: rgba(255, 68, 68, 0.22);
+            box-shadow: 0 8px 20px -4px rgba(255,68,68,0.4);
+        }
+
+        /* ============ AI MODELS MODAL ============ */
+        .ai-modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9500;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        .ai-modal-overlay.open { opacity: 1; visibility: visible; }
+        .ai-modal-content {
+            width: 100%;
+            max-width: 800px;
+            max-height: 85vh;
+            background: var(--bg-mid);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.8), 0 0 40px rgba(99,102,241,0.2);
+            transform: translateY(20px) scale(0.96);
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .ai-modal-overlay.open .ai-modal-content { transform: translateY(0) scale(1); }
+        .ai-modal-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(99, 102, 241, 0.05);
+        }
+        .ai-modal-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: #fff;
+            font-family: 'Montserrat', sans-serif;
+        }
+        .ai-modal-title i { color: #818CF8; font-size: 1.4rem; }
+        .ai-modal-close {
+            background: none; border: none; color: var(--text-dim); font-size: 1.25rem;
+            cursor: pointer; transition: color 0.2s, transform 0.2s;
+        }
+        .ai-modal-close:hover { color: #fff; transform: scale(1.1); }
+        .ai-modal-body {
+            padding: 1.5rem 2rem;
+            overflow-y: auto;
+            flex: 1;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+        .ai-tree {
+            margin-bottom: 2rem;
+        }
+        .ai-tree-root {
+            color: #fff;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .ai-tree-root i { color: #818CF8; }
+        .ai-tree-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.4rem 0.5rem;
+            padding-left: 2rem;
+            border-radius: 6px;
+            transition: background 0.15s ease;
+        }
+        .ai-tree-item:hover { background: rgba(255,255,255,0.05); }
+        .ai-tree-item .file-name {
+            color: var(--text-dim);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .ai-tree-item .file-name i { width: 16px; text-align: center; color: #818CF8; opacity: 0.7; }
+        .ai-tree-item .file-size {
+            color: #3ddc84;
+            font-size: 0.8rem;
+            background: rgba(61, 220, 132, 0.1);
+            padding: 0 0.4rem;
+            border-radius: 4px;
+        }
+        .ai-tree-total {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px dashed var(--border);
+            display: flex;
+            justify-content: space-between;
+            font-weight: 700;
+            color: #fff;
+        }
+        .ai-modal-footer {
+            padding: 1.25rem 2rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            background: rgba(0,0,0,0.2);
+        }
+
+        /* ===== TOASTS ===== */
+        .toast-container {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            pointer-events: none;
+            max-width: calc(100vw - 4rem);
+        }
+        .toast {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.88rem;
+            font-weight: 500;
+            color: var(--text);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            animation: toastIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+            pointer-events: auto;
+            max-width: 420px;
+            line-height: 1.4;
+        }
+        body.light-theme .toast { background: rgba(255,255,255,0.95); box-shadow: 0 10px 30px rgba(0,0,0,0.15); }
+        .toast.out { animation: toastOut 0.3s ease both; }
+        .toast i { font-size: 1.2rem; flex-shrink: 0; }
+        .toast.success { border-color: rgba(61, 220, 132, 0.4); }
+        .toast.success i { color: var(--green); }
+        .toast.info i { color: var(--accent); }
+        .toast.warning { border-color: rgba(245, 166, 35, 0.4); }
+        .toast.warning i { color: #f5a623; }
+        .toast.error { border-color: rgba(255, 68, 68, 0.4); }
+        .toast.error i { color: #ff6666; }
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateX(100px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes toastOut {
+            to { opacity: 0; transform: translateX(100px); }
         }
 
         /* ===== АНИМАЦИИ ===== */
-        @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+        @keyframes heroIn {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes floatIcon {
+            0%, 100% { transform: translateY(0) rotate(-3deg); }
+            50% { transform: translateY(-18px) rotate(3deg); }
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes kbPulse {
+            0%, 100% { box-shadow: 0 0 0 0 var(--accent-glow), 0 0 30px var(--accent-glow), 0 20px 45px -10px var(--accent-glow); }
+            50% { box-shadow: 0 0 0 6px transparent, 0 0 50px var(--accent-glow), 0 20px 45px -10px var(--accent-glow); }
         }
 
-        @keyframes fadeInScale {
-            from {
-                opacity: 0;
-                transform: scale(0.9);
-            }
-            to {
-                opacity: 1;
-                transform: scale(1);
-            }
+        .carousel-section { animation: fadeUp 0.7s ease 0.3s both; }
+
+        @media (hover: none), (pointer: coarse) {
+            .desktop-hint { display: none; }
         }
 
-        @keyframes pulse {
-            0%, 100% {
-                box-shadow: 0 0 0 0 var(--accent-glow);
-            }
-            50% {
-                box-shadow: 0 0 0 12px transparent;
-            }
+        @media (max-width: 900px) {
+            .hero { min-height: 460px; }
+            .hero-title { font-size: 2.4rem; }
+            .hero-title .sub { font-size: 1.2rem; }
+            .hero-cover-icon { font-size: 9rem; }
+            .hero-content { padding: 2rem 1.5rem; }
+            .game-card { flex: 0 0 280px; height: 170px; }
+            .splash-title { font-size: 2.6rem; }
+            .settings-sidebar { width: 200px; }
+            .settings-tab { font-size: 0.85rem; padding: 0.75rem 0.75rem; }
+            .settings-content { padding: 1.5rem; }
         }
-
-        @keyframes gradientShift {
-            0% {
-                background-position: 0% 50%;
-            }
-            50% {
-                background-position: 100% 50%;
-            }
-            100% {
-                background-position: 0% 50%;
-            }
-        }
-
-        @keyframes float {
-            0%, 100% {
-                transform: translateY(0);
-            }
-            50% {
-                transform: translateY(-8px);
-            }
-        }
-
-        /* ===== REVEAL-АНИМАЦИЯ ПРИ ПРОКРУТКЕ ===== */
-        .reveal {
-            opacity: 0;
-            transform: translateY(30px);
-            transition: opacity 0.7s ease, transform 0.7s ease;
-        }
-
-        .reveal.revealed {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        /* ===== АДАПТИВ ===== */
         @media (max-width: 640px) {
-            body {
-                padding: 0.75rem;
+            .topbar { padding: 0.7rem 1rem; }
+            .logo { font-size: 1rem; }
+            .logo svg { width: 28px; height: 28px; }
+            .hero { margin: 1rem auto 0; padding: 0 0.75rem; min-height: 420px; border-radius: 20px; }
+            .hero-content { padding: 1.5rem 1rem; }
+            .hero-title { font-size: 1.9rem; }
+            .hero-title .sub { font-size: 1rem; }
+            .hero-desc { font-size: 0.9rem; }
+            .hero-actions { flex-direction: column; }
+            .btn { width: 100%; justify-content: center; padding: 0.85rem 1.2rem; }
+            .hero-cover-icon { font-size: 6rem; opacity: 0.08; }
+            .carousel-section { padding: 0 0.75rem; }
+            .game-card { flex: 0 0 240px; height: 150px; }
+            .game-card-icon { font-size: 3rem; }
+            .carousel-nav { display: none; }
+            .footer { flex-direction: column; text-align: center; }
+            .footer-links { justify-content: center; }
+            .splash-title { font-size: 2rem; }
+            .splash-subtitle { font-size: 0.8rem; letter-spacing: 3px; }
+            .splash-logo-svg { width: 90px; height: 90px; }
+            .splash-logo-stage { width: 140px; height: 140px; margin-bottom: 1.5rem; }
+            .splash-halo { width: 120px; height: 120px; }
+            .splash-progress { width: 220px; }
+            .splash-enter-btn { padding: 0.9rem 1.8rem; font-size: 0.9rem; }
+            .settings-overlay { padding: 0; }
+            .settings-window { border-radius: 0; max-height: 100vh; height: 100vh; flex-direction: column; }
+            .settings-sidebar {
+                width: 100%; flex-direction: row; overflow-x: auto;
+                padding: 0.75rem; border-right: none;
+                border-bottom: 1px solid var(--border);
+                gap: 0.4rem;
             }
-
-            .card {
-                padding: 1.75rem 1.25rem;
-                border-radius: 24px;
+            .settings-title { display: none; }
+            .settings-tab {
+                padding: 0.6rem 0.9rem; font-size: 0.8rem;
+                white-space: nowrap; flex-shrink: 0;
             }
-
-            h1 {
-                font-size: 2rem;
-            }
-
-            .subtitle {
-                font-size: 1rem;
-            }
-
-            .download-btn {
-                font-size: 1rem;
-                padding: 0.9rem 1.5rem;
-                width: 100%;
-                min-width: unset;
-            }
-
-            .version-cards {
-                grid-template-columns: 1fr;
-            }
-
-            .features-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .author-card {
-                flex-direction: column;
-                text-align: center;
-            }
-
-            .footer {
-                flex-direction: column;
-                text-align: center;
-            }
-
-            .footer-links {
-                justify-content: center;
-            }
-
-            .theme-toggle {
-                top: 1rem;
-                right: 1rem;
-                width: 40px;
-                height: 40px;
-                font-size: 1rem;
-            }
-        }
-
-        @media (max-width: 380px) {
-            h1 {
-                font-size: 1.6rem;
-            }
-
-            .section-title {
-                font-size: 1.1rem;
-            }
+            .settings-tab i { font-size: 0.85rem; width: 16px; }
+            .settings-tab.active { box-shadow: inset 0 -3px 0 var(--accent); }
+            .settings-close-hint { display: none; }
+            .settings-content { padding: 1.25rem; }
+            .settings-row { flex-direction: column; align-items: stretch; gap: 0.75rem; }
+            .settings-control { margin-left: 0; }
+            .settings-slider { width: 100%; }
+            .toast-container { bottom: 1rem; right: 1rem; left: 1rem; }
+            .toast { font-size: 0.82rem; padding: 0.85rem 1rem; }
+            
+            .ai-modal-overlay { padding: 0; }
+            .ai-modal-content { border-radius: 0; max-height: 100vh; height: 100vh; }
+            .ai-modal-header, .ai-modal-body, .ai-modal-footer { padding: 1.25rem; }
+            .ai-modal-footer { flex-direction: column; }
+            .ai-modal-footer .btn { width: 100%; }
         }
     </style>
 </head>
 <body>
-    <!-- ===== ПЕРЕКЛЮЧАТЕЛЬ ТЕМЫ ===== -->
-    <button class="theme-toggle" id="themeToggle" aria-label="Переключить тему">
-        <i class="fas fa-sun"></i>
-    </button>
 
-    <div class="container">
-        <div class="card">
+    <!-- ЗАСТАВКА -->
+    <div class="splash" id="splash">
+        <canvas class="splash-canvas" id="splashCanvas"></canvas>
+        <div class="splash-flash" id="splashFlash"></div>
 
-            <!-- ===== ЗАГОЛОВОК ===== -->
-            <div class="header">
-                <div class="badge">
-                    <i class="fas fa-shield-alt" style="margin-right: 6px;"></i> Windows • Android
+        <div class="splash-content">
+            <div class="splash-logo-stage">
+                <div class="splash-halo"></div>
+                <div class="splash-halo h2"></div>
+                
+                <!-- Новый SVG логотип -->
+                <svg class="splash-logo-svg" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="fgGrad" x1="40" y1="40" x2="160" y2="160" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#FFFFFF"/>
+                            <stop offset="45%" stop-color="#C7D2FE"/>
+                            <stop offset="100%" stop-color="#6366F1"/>
+                        </linearGradient>
+                    </defs>
+                    <!-- Фон и рамка -->
+                    <rect width="200" height="200" rx="46" fill="#0F111A"/>
+                    <rect x="10" y="10" width="180" height="180" rx="38" stroke="#6366F1" stroke-width="6" stroke-opacity="0.7"/>
+                    
+                    <!-- Контур (Анимация) -->
+                    <path class="line-draw" d="M52 54H142C147.523 54 152 58.4772 152 64V76H76V92H144C149.523 92 154 96.4772 154 102V136C154 141.523 149.523 146 144 146H96C90.4772 146 86 141.523 86 136V122H108V126H132V112H76V146H52V54Z" 
+                          stroke="#6366F1" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="transparent"/>
+                    
+                    <!-- Заливка (Появляется после контура) -->
+                    <path d="M52 54H142C147.523 54 152 58.4772 152 64V76H76V92H144C149.523 92 154 96.4772 154 102V136C154 141.523 149.523 146 144 146H96C90.4772 146 86 141.523 86 136V122H108V126H132V112H76V146H52V54Z" 
+                          fill="url(#fgGrad)" class="logo-fill" style="opacity: 0;"/>
+                    
+                    <!-- Индикатор -->
+                    <circle cx="144" cy="65" r="6" fill="#38BDF8"/>
+                </svg>
+            </div>
+
+            <h1 class="splash-title">FortGame</h1>
+            <div class="splash-subtitle">Games</div>
+
+            <div class="splash-progress">
+                <div class="splash-progress-fill"></div>
+            </div>
+
+            <button class="splash-enter-btn" id="splashEnterBtn">
+                <i class="fas fa-arrow-right"></i>
+                <span id="splashBtnText">Начать</span>
+            </button>
+
+            <div class="splash-hint" id="splashHint">
+                <span class="desktop-hint">
+                    <kbd>Enter</kbd> / <kbd>Space</kbd> / <kbd>A</kbd> — или нажмите кнопку
+                </span>
+            </div>
+        </div>
+
+        <div class="splash-footer">© 2026 Fortakich Games • v3.1</div>
+    </div>
+
+    <!-- ОСНОВНОЙ КОНТЕНТ -->
+    <div class="main-wrap" id="mainWrap">
+        <div class="bg-glow"></div>
+
+        <header class="topbar">
+            <div class="logo">
+                <!-- Мини-версия логотипа -->
+                <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="fgGradMini" x1="40" y1="40" x2="160" y2="160" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#FFFFFF"/>
+                            <stop offset="100%" stop-color="#6366F1"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="200" height="200" rx="46" fill="#0F111A"/>
+                    <rect x="10" y="10" width="180" height="180" rx="38" stroke="#6366F1" stroke-width="6" stroke-opacity="0.7"/>
+                    <path d="M52 54H142C147.523 54 152 58.4772 152 64V76H76V92H144C149.523 92 154 96.4772 154 102V136C154 141.523 149.523 146 144 146H96C90.4772 146 86 141.523 86 136V122H108V126H132V112H76V146H52V54Z" fill="url(#fgGradMini)"/>
+                    <circle cx="144" cy="65" r="6" fill="#38BDF8"/>
+                </svg>
+                <span>Fortakich</span>
+            </div>
+            <div class="topbar-actions">
+                <button class="theme-toggle" id="settingsBtn" aria-label="Настройки">
+                    <i class="fas fa-cog"></i>
+                </button>
+                <button class="theme-toggle" id="themeToggle" aria-label="Переключить тему">
+                    <i class="fas fa-sun"></i>
+                </button>
+            </div>
+        </header>
+
+        <section class="hero cover-freesearch" id="hero">
+            <i class="fas fa-search hero-cover-icon" id="heroIcon"></i>
+            <div class="hero-content" id="heroContent"></div>
+        </section>
+
+        <section class="carousel-section">
+            <div class="carousel-header">
+                <div class="carousel-title">
+                    <i class="fas fa-layer-group"></i>
+                    Ваша библиотека
                 </div>
-                <h1>FreeSearch <span style="font-weight: 300; background: none; -webkit-text-fill-color: #9aa3b8;">(Frosya)</span></h1>
-                <p class="subtitle">
-                    Мощное десктопное и мобильное приложение для быстрого поиска информации с встроенным ИИ-помощником, играми, консолью и другими полезными инструментами. Работает полностью локально.
+                <div class="carousel-nav">
+                    <button class="carousel-arrow" id="scrollLeft" aria-label="Назад">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <button class="carousel-arrow" id="scrollRight" aria-label="Вперёд">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="carousel-track" id="carouselTrack"></div>
+        </section>
+
+        <footer class="footer">
+            <span>© 2026 Fortakich Games. Все права принадлежат их владельцам.</span>
+            <div class="footer-links">
+                <a href="https://github.com/Fortaki-dev" target="_blank" rel="noopener noreferrer">
+                    <i class="fab fa-github"></i> GitHub
+                </a>
+                <a href="https://github.com/Fortaki-dev/Free-Search/releases" target="_blank" rel="noopener noreferrer">
+                    <i class="fas fa-tag"></i> Релизы FreeSearch
+                </a>
+                <a href="https://github.com/Fortakich/TheEssenceofLife/releases" target="_blank" rel="noopener noreferrer">
+                    <i class="fas fa-tag"></i> Релизы Essence
+                </a>
+            </div>
+        </footer>
+    </div>
+
+    <!-- AI МОДАЛЬНОЕ ОКНО -->
+    <div class="ai-modal-overlay" id="aiModalOverlay">
+        <div class="ai-modal-content">
+            <div class="ai-modal-header">
+                <div class="ai-modal-title">
+                    <i class="fas fa-brain"></i> Модели ИИ Frosya
+                </div>
+                <button class="ai-modal-close" id="aiModalClose"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="ai-modal-body">
+                <p style="color: var(--text-dim); margin-bottom: 1.5rem; font-family: 'Segoe UI', sans-serif;">
+                    Ниже представлена структура директорий и размеры файлов для локального запуска. Вы можете скачать их напрямую с Hugging Face.
                 </p>
-
-                <!-- ===== КНОПКИ СКАЧИВАНИЯ ===== -->
-                <div class="download-buttons">
-                    <a href="https://github.com/Fortaki-dev/Free-Search/releases/download/1.15WIN/FreeSearch_1.15.10WIN_Setup.exe" 
-                       class="download-btn" 
-                       target="_blank" 
-                       rel="noopener noreferrer">
-                        <i class="fas fa-windows"></i>
-                        Скачать для Windows (.exe)
-                    </a>
-                    <a href="https://github.com/Fortaki-dev/Free-Search/releases/download/1.13w1a/freesearch-final-relese.apk" 
-                       class="download-btn apk-btn" 
-                       target="_blank" 
-                       rel="noopener noreferrer">
-                        <i class="fab fa-android"></i>
-                        Скачать для Android (.apk)
-                    </a>
-                </div>
-                <p class="download-note">
-                    <i class="fas fa-lock" style="margin-right: 4px; font-size: 0.7rem;"></i>
-                    Файлы скачиваются напрямую из официальных релизов на GitHub. 
-                    Автор рекомендует проверить их на <a href="https://www.virustotal.com" target="_blank" rel="noopener noreferrer">VirusTotal</a> перед запуском.
-                </p>
-            </div>
-
-            <!-- ===== ХАРАКТЕРИСТИКИ ВЕРСИЙ ===== -->
-            <div class="section reveal">
-                <div class="section-title">
-                    <i class="fas fa-code-branch"></i>
-                    Характеристики версий
-                </div>
-                <div class="version-cards">
-                    <!-- Windows версия -->
-                    <div class="version-card">
-                        <span class="version-icon"><i class="fab fa-windows" style="color: #00c2ff;"></i></span>
-                        <h3>FreeSearch 1.16WIN</h3>
-                        <span class="version-tag">Windows • Последняя</span>
-                        <ul>
-                            <li><i class="fas fa-check-circle"></i> <strong>Платформа:</strong> Windows 10 / 11 (x64)</li>
-                            <li><i class="fas fa-check-circle"></i> <strong>ИИ-помощник:</strong> Frosya (LGTT), локальные модели</li>
-                            <li><i class="fas fa-check-circle"></i> <strong>Защита:</strong> Google Safe Browsing, ByeDPI</li>
-                            <li><i class="fas fa-check-circle"></i> <strong>Инструменты:</strong> Игры (Змейка, Тетрис), консоль, переводчик, виджеты</li>
-                            <li><i class="fas fa-check-circle"></i> <strong>ОЗУ:</strong> 2 ГБ (рекомендуется 4 ГБ)</li>
-                            <li><i class="fas fa-check-circle"></i> <strong>Место на диске:</strong> ~400 МБ (с папкой AI)</li>
-                            <li><i class="fas fa-check-circle"></i> <strong>Установка:</strong> Inno Setup, один .exe без Python</li>
-                        </ul>
+                
+                <div class="ai-tree">
+                    <div class="ai-tree-root"><i class="fas fa-folder-open"></i> Frosya-1 (Full)</div>
+                    <div class="ai-tree-item"><span class="file-name"><i class="fas fa-file-code"></i> config.json</span><span class="file-size">1.2 KB</span></div>
+                    <div class="ai-tree-item"><span class="file-name"><i class="fas fa-file-lines"></i> tokenizer.json</span><span class="file-size">2.4 MB</span></div>
+                    <div class="ai-tree-item"><span class="file-name"><i class="fas fa-cube"></i> model.safetensors</span><span class="file-size">6.5 GB</span></div>
+                    <div class="ai-tree-item"><span class="file-name"><i class="fas fa-file-lines"></i> README.md</span><span class="file-size">3.1 KB</span></div>
+                    <div class="ai-tree-total">
+                        <span>Итого:</span>
+                        <span>~6.5 GB</span>
                     </div>
-                    <!-- Android версия -->
-                    <div class="version-card">
-                        <span class="version-icon"><i class="fab fa-android" style="color: #3ddc84;"></i></span>
-                        <h3>FreeSearch 1.13w1a</h3>
-                        <span class="version-tag">Android • Стабильная</span>
-                        <ul>
-                            <li><i class="fas fa-check-circle"></i> <strong>Платформа:</strong> Android 8.0+ (API 27)</li>
-                            <li><i class="fas fa-check-circle"></i> <strong>Поиск:</strong> Wikipedia, DuckDuckGo (встроенный браузер)</li>
-                            <li><i class="fas fa-check-circle"></i> <strong>Медиа:</strong> Плавающий видеоплеер (YouTube, Rutube, VK)</li>
-                            <li><i class="fas fa-check-circle"></i> <strong>Кастомизация:</strong> Градиенты, загрузка фонов (изображения/GIF), тёмная/светлая тема</li>
-                            <li><i class="fas fa-check-circle"></i> <strong>Профиль:</strong> Сохранение имени и аватара</li>
-                            <li><i class="fas fa-check-circle"></i> <strong>Виджеты:</strong> Добавление сайтов в виде плиток</li>
-                            <li><i class="fas fa-check-circle"></i> <strong>Пасхалки:</strong> Секретное слово «кутман»</li>
-                        </ul>
+                </div>
+
+                <div class="ai-tree">
+                    <div class="ai-tree-root"><i class="fas fa-folder-open"></i> Frosya-2-Fast</div>
+                    <div class="ai-tree-item"><span class="file-name"><i class="fas fa-file-code"></i> config.json</span><span class="file-size">1.1 KB</span></div>
+                    <div class="ai-tree-item"><span class="file-name"><i class="fas fa-file-lines"></i> tokenizer.json</span><span class="file-size">2.4 MB</span></div>
+                    <div class="ai-tree-item"><span class="file-name"><i class="fas fa-cube"></i> model.safetensors</span><span class="file-size">2.1 GB</span></div>
+                    <div class="ai-tree-total">
+                        <span>Итого:</span>
+                        <span>~2.1 GB</span>
                     </div>
                 </div>
             </div>
-
-            <!-- ===== КЛЮЧЕВЫЕ ВОЗМОЖНОСТИ ===== -->
-            <div class="section reveal">
-                <div class="section-title">
-                    <i class="fas fa-star"></i>
-                    Ключевые возможности
-                </div>
-                <div class="features-grid">
-                    <div class="feature-item">
-                        <i class="fas fa-search"></i>
-                        <span><strong>Умный поиск</strong> — одновременно по DuckDuckGo и Wikipedia с AI-ответами от Frosya (GPT-2)</span>
-                    </div>
-                    <div class="feature-item">
-                        <i class="fas fa-robot"></i>
-                        <span><strong>Чат с Frosya</strong> — задавайте любые вопросы, история сохраняется</span>
-                    </div>
-                    <div class="feature-item">
-                        <i class="fas fa-gamepad"></i>
-                        <span><strong>Консоль с играми</strong> — «Змейка», «Тетрис», калькулятор и мировые часы</span>
-                    </div>
-                    <div class="feature-item">
-                        <i class="fas fa-language"></i>
-                        <span><strong>Переводчик</strong> — русский, английский, кыргызский и автоопределение</span>
-                    </div>
-                    <div class="feature-item">
-                        <i class="fas fa-th-large"></i>
-                        <span><strong>Виджеты</strong> — добавляйте любые сайты в виде плиток на главный экран</span>
-                    </div>
-                    <div class="feature-item">
-                        <i class="fas fa-paint-brush"></i>
-                        <span><strong>Настройки внешности</strong> — темы, фоновые изображения, акцентные цвета</span>
-                    </div>
-                    <div class="feature-item">
-                        <i class="fas fa-shield-halved"></i>
-                        <span><strong>Встроенная защита</strong> — интеграция с Google Safe Browsing API</span>
-                    </div>
-                    <div class="feature-item">
-                        <i class="fas fa-box-open"></i>
-                        <span><strong>Автономная работа</strong> — всё упаковано в один .exe/.apk, не требуется Python или браузер</span>
-                    </div>
-                </div>
+            <div class="ai-modal-footer">
+                <a href="https://huggingface.co/fortik11/Frosya-1/tree/main" target="_blank" rel="noopener noreferrer" class="btn btn-play" style="padding: 0.6rem 1.2rem;">
+                    <i class="fas fa-download"></i> Скачать Frosya-1
+                </a>
+                <a href="https://huggingface.co/fortik11/Frosya-2-Fast" target="_blank" rel="noopener noreferrer" class="btn btn-ai" style="padding: 0.6rem 1.2rem;">
+                    <i class="fas fa-bolt"></i> Скачать Frosya-2-Fast
+                </a>
             </div>
-
-            <!-- ===== СИСТЕМНЫЕ ТРЕБОВАНИЯ ===== -->
-            <div class="section reveal">
-                <div class="section-title">
-                    <i class="fas fa-microchip"></i>
-                    Системные требования
-                </div>
-                <ul class="requirements-list">
-                    <li><i class="fab fa-windows"></i> <strong>Windows:</strong> Windows 7 / 8 / 10 / 11 (64-бит)</li>
-                    <li><i class="fab fa-android"></i> <strong>Android:</strong> Android 8.0+ (требуется разрешение на установку из неизвестных источников)</li>
-                    <li><i class="fas fa-memory"></i> <strong>ОЗУ:</strong> 2 ГБ (рекомендуется 4 ГБ для работы AI-моделей)</li>
-                    <li><i class="fas fa-hard-drive"></i> <strong>Место на диске:</strong> ~500 МБ (с учётом папки AI)</li>
-                </ul>
-            </div>
-
-            <!-- ===== О СОЗДАТЕЛЕ ===== -->
-            <div class="section reveal">
-                <div class="section-title">
-                    <i class="fas fa-user-astronaut"></i>
-                    О создателе
-                </div>
-                <div class="author-card">
-                    <div class="author-avatar">F</div>
-                    <div class="author-info">
-                        <h3>Fortakich</h3>
-                        <p>Разработчик проекта FreeSearch (Frosya). Все релизы и обновления публикуются на GitHub.</p>
-                        <a href="https://github.com/Fortaki-dev" target="_blank" rel="noopener noreferrer">
-                            <i class="fab fa-github" style="margin-right: 4px;"></i> github.com/Fortakich
-                        </a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- ===== ФУТЕР ===== -->
-            <div class="footer">
-                <span>© 2026 FreeSearch (Frosya). Все права принадлежат их владельцам.</span>
-                <div class="footer-links">
-                    <a href="https://github.com/Fortaki-dev/Free-Search" target="_blank" rel="noopener noreferrer">
-                        <i class="fab fa-github"></i> Репозиторий
-                    </a>
-                    <a href="https://github.com/Fortaki-dev/Free-Search/releases" target="_blank" rel="noopener noreferrer">
-                        <i class="fas fa-tag"></i> Релизы
-                    </a>
-                </div>
-            </div>
-
         </div>
     </div>
 
-    <!-- ===== JAVASCRIPT ===== -->
-    <script>
-        // === Переключатель темы ===
-        const themeToggle = document.getElementById('themeToggle');
-        const body = document.body;
+    <!-- НАСТРОЙКИ -->
+    <div class="settings-overlay" id="settingsOverlay">
+        <div class="settings-window">
+            <div class="settings-sidebar">
+                <div class="settings-title"><i class="fas fa-cog"></i> Настройки</div>
+                <button class="settings-tab active" data-tab="appearance">
+                    <i class="fas fa-palette"></i> Внешний вид
+                </button>
+                <button class="settings-tab" data-tab="sound">
+                    <i class="fas fa-volume-high"></i> Звук
+                </button>
+                <button class="settings-tab" data-tab="effects">
+                    <i class="fas fa-wand-magic-sparkles"></i> Эффекты
+                </button>
+                <button class="settings-tab" data-tab="files">
+                    <i class="fas fa-folder-open"></i> Локальные файлы
+                </button>
+                <button class="settings-tab" data-tab="system">
+                    <i class="fas fa-circle-info"></i> Система
+                </button>
+                <div class="settings-close-hint">
+                    <kbd>Esc</kbd> — закрыть
+                </div>
+            </div>
+            <div class="settings-content" id="settingsContent"></div>
+        </div>
+    </div>
 
-        // Проверяем сохранённую тему
-        const savedTheme = localStorage.getItem('theme');
-        if (savedTheme === 'light') {
-            body.classList.add('light-theme');
-            themeToggle.innerHTML = '<i class="fas fa-moon"></i>';
-        } else {
-            themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        /* ================================================
+           ДАННЫЕ ПРОЕКТОВ
+           ================================================ */
+        const projects = [
+            {
+                id: 'freesearch',
+                coverClass: 'cover-freesearch',
+                icon: 'fa-search',
+                title: 'FreeSearch',
+                subtitle: '(Frosya)',
+                tags: [
+                    { text: 'Windows', cls: '' },
+                    { text: 'Android', cls: '' },
+                    { text: 'AI', cls: 't-green' },
+                    { text: 'Поиск', cls: '' }
+                ],
+                desc: 'Мощное десктопное и мобильное приложение для быстрого поиска с встроенным ИИ-помощником, играми, консолью и переводчиком. Работает полностью локально.',
+                actions: [
+                    {
+                        label: 'Скачать для Windows',
+                        shortLabel: 'Windows',
+                        icon: 'fab fa-windows',
+                        cls: 'btn-play',
+                        href: 'https://github.com/Fortaki-dev/Free-Search/releases/download/1.16WIN/FreeSearch_1.16WIN_Setup.exe',
+                        localMatch: /freesearch.*(win|setup).*\.exe$/i
+                    },
+                    {
+                        label: 'Скачать для Android',
+                        shortLabel: 'Android',
+                        icon: 'fab fa-android',
+                        cls: 'btn-dl',
+                        href: 'https://github.com/Fortaki-dev/Free-Search/releases/download/1.13w1a/freesearch-final-relese.apk',
+                        localMatch: /freesearch.*\.apk$/i
+                    },
+                    {
+                        label: 'Модели ИИ',
+                        shortLabel: 'AI Models',
+                        icon: 'fas fa-brain',
+                        cls: 'btn-ai',
+                        modalAction: true // Специальный флаг
+                    },
+                    {
+                        label: 'Репозиторий',
+                        icon: 'fab fa-github',
+                        cls: 'btn-ghost',
+                        href: 'https://github.com/Fortaki-dev/Free-Search'
+                    }
+                ],
+                cardSub: 'Поиск • AI • Инструменты',
+                badge: 'Windows + Android'
+            },
+            {
+                id: 'essence',
+                coverClass: 'cover-essence',
+                icon: 'fa-tree',
+                title: 'The Essence of Life',
+                subtitle: '',
+                tags: [
+                    { text: 'Windows', cls: '' },
+                    { text: 'Выживание', cls: 't-green' },
+                    { text: 'Песочница', cls: '' },
+                    { text: 'Alpha', cls: 't-orange' }
+                ],
+                desc: '2.5D пиксельная песочница-выживание с процедурным открытым миром, крафтом, сменой суток и погоды. Исследуйте, добывайте ресурсы и переживите суровую ночь.',
+                actions: [
+                    {
+                        label: 'Скачать для Windows',
+                        shortLabel: 'Windows',
+                        icon: 'fab fa-windows',
+                        cls: 'btn-play',
+                        href: 'https://github.com/Fortakich/TheEssenceofLife/releases/latest',
+                        localMatch: /essence.*\.(exe|zip)$/i
+                    },
+                    {
+                        label: 'Репозиторий',
+                        icon: 'fab fa-github',
+                        cls: 'btn-ghost',
+                        href: 'https://github.com/Fortakich/TheEssenceofLife'
+                    }
+                ],
+                cardSub: 'Выживание • Песочница • Пиксели',
+                badge: 'Alpha'
+            }
+        ];
+
+        let activeIndex = 0;
+        let splashState = 'waiting';
+        const nav = { zone: 'carousel', cardIndex: 0, actionIndex: 0 };
+
+        /* ================================================
+           НАСТРОЙКИ
+           ================================================ */
+        const defaultSettings = {
+            theme: 'dark',
+            accent: '#66c0f4',
+            accentStrong: '#1a9fff',
+            accentGlow: 'rgba(102, 192, 244, 0.4)',
+            soundEnabled: true,
+            masterVolume: 0.45,
+            introVolume: 0.55,
+            particles: true,
+            animations: true,
+            blurEffects: true
+        };
+
+        const accents = [
+            { name: 'Steam Blue', accent: '#66c0f4', strong: '#1a9fff', glow: 'rgba(102, 192, 244, 0.4)' },
+            { name: 'Emerald',    accent: '#3ddc84', strong: '#20a85a', glow: 'rgba(61, 220, 132, 0.4)' },
+            { name: 'Orange',     accent: '#f5a623', strong: '#d68812', glow: 'rgba(245, 166, 35, 0.4)' },
+            { name: 'Purple',     accent: '#b57bff', strong: '#8b5cf6', glow: 'rgba(181, 123, 255, 0.4)' },
+            { name: 'Rose',       accent: '#ff5577', strong: '#e11d48', glow: 'rgba(255, 85, 119, 0.4)' },
+            { name: 'Cyan',       accent: '#22d3ee', strong: '#0891b2', glow: 'rgba(34, 211, 238, 0.4)' }
+        ];
+
+        let settings = { ...defaultSettings };
+
+        function loadSettings() {
+            try {
+                const saved = JSON.parse(localStorage.getItem('fortakich_settings_v3') || '{}');
+                settings = { ...defaultSettings, ...saved };
+            } catch (e) { settings = { ...defaultSettings }; }
+        }
+        function saveSettings() {
+            try { localStorage.setItem('fortakich_settings_v3', JSON.stringify(settings)); } catch (e) {}
+        }
+        function applySettings() {
+            if (settings.theme === 'light') {
+                document.body.classList.add('light-theme');
+                const tt = document.getElementById('themeToggle');
+                if (tt) tt.innerHTML = '<i class="fas fa-moon"></i>';
+            } else {
+                document.body.classList.remove('light-theme');
+                const tt = document.getElementById('themeToggle');
+                if (tt) tt.innerHTML = '<i class="fas fa-sun"></i>';
+            }
+            document.documentElement.style.setProperty('--accent', settings.accent);
+            document.documentElement.style.setProperty('--accent-strong', settings.accentStrong);
+            document.documentElement.style.setProperty('--accent-glow', settings.accentGlow);
+            for (const [key, a] of Object.entries(audioCache)) {
+                if (!a) continue;
+                a.volume = settings.soundEnabled
+                    ? (key === 'intro' ? settings.introVolume : settings.masterVolume)
+                    : 0;
+            }
+            const canvas = document.getElementById('splashCanvas');
+            if (canvas) canvas.style.display = settings.particles ? '' : 'none';
+            document.body.classList.toggle('no-animations', !settings.animations);
+            document.body.classList.toggle('no-blur', !settings.blurEffects);
         }
 
-        themeToggle.addEventListener('click', () => {
-            body.classList.toggle('light-theme');
-            const isLight = body.classList.contains('light-theme');
-            localStorage.setItem('theme', isLight ? 'light' : 'dark');
-            themeToggle.innerHTML = isLight ? '<i class="fas fa-moon"></i>' : '<i class="fas fa-sun"></i>';
+        /* ================================================
+           ЗВУК
+           ================================================ */
+        const audioSrc = {
+            hover:  'deep_1_hover.wav',
+            select: 'deep_2_select.wav',
+            back:   'dro_3.wav',
+            launch: 'dro_4_launch.wav',
+            intro:  'startup_intro_deep.wav'
+        };
+        const audioCache = {};
+        for (const [key, src] of Object.entries(audioSrc)) {
+            const a = new Audio();
+            a.preload = 'auto';
+            a.volume = key === 'intro' ? 0.55 : 0.45;
+            a.src = src;
+            audioCache[key] = a;
+        }
+
+        let audioCtx = null;
+        function getCtx() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            return audioCtx;
+        }
+        function playTone({ type = 'sine', freqStart = 800, freqEnd = 1200, dur = 0.12, vol = 0.05 }) {
+            try {
+                const ctx = getCtx();
+                const now = ctx.currentTime;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freqStart, now);
+                osc.frequency.exponentialRampToValueAtTime(freqEnd, now + dur);
+                gain.gain.setValueAtTime(vol, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+                osc.connect(gain); gain.connect(ctx.destination);
+                osc.start(now); osc.stop(now + dur + 0.02);
+            } catch (e) {}
+        }
+        const synthFallback = {
+            hover: () => playTone({ type: 'sine', freqStart: 700, freqEnd: 1000, dur: 0.06, vol: 0.03 }),
+            select: () => playTone({ type: 'triangle', freqStart: 500, freqEnd: 900, dur: 0.1, vol: 0.05 }),
+            back: () => playTone({ type: 'sine', freqStart: 600, freqEnd: 300, dur: 0.12, vol: 0.05 }),
+            launch: () => {
+                playTone({ type: 'sine', freqStart: 500, freqEnd: 900, dur: 0.12, vol: 0.05 });
+                setTimeout(() => playTone({ type: 'sine', freqStart: 900, freqEnd: 1400, dur: 0.18, vol: 0.045 }), 90);
+            },
+            intro: () => {
+                playTone({ type: 'sine', freqStart: 300, freqEnd: 700, dur: 0.35, vol: 0.06 });
+                setTimeout(() => playTone({ type: 'triangle', freqStart: 500, freqEnd: 1000, dur: 0.4, vol: 0.05 }), 180);
+                setTimeout(() => playTone({ type: 'sine', freqStart: 700, freqEnd: 1300, dur: 0.5, vol: 0.04 }), 380);
+            }
+        };
+        function playSound(key) {
+            if (!settings.soundEnabled) return;
+            const a = audioCache[key];
+            if (a) {
+                try {
+                    a.currentTime = 0;
+                    const p = a.play();
+                    if (p && p.catch) p.catch(() => { if (synthFallback[key]) synthFallback[key](); });
+                    return;
+                } catch (e) {}
+            }
+            if (synthFallback[key]) synthFallback[key]();
+        }
+        const sfx = {
+            hover:  () => playSound('hover'),
+            click:  () => playSound('select'),
+            nav:    () => playSound('hover'),
+            select: () => playSound('select'),
+            back:   () => playSound('back'),
+            launch: () => playSound('launch'),
+            intro:  () => playSound('intro')
+        };
+
+        /* ================================================
+           TOASTS
+           ================================================ */
+        function toast(message, type = 'info', duration = 3500) {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+            const el = document.createElement('div');
+            el.className = `toast ${type}`;
+            const icon = {
+                success: 'fa-circle-check',
+                error: 'fa-circle-exclamation',
+                warning: 'fa-triangle-exclamation',
+                info: 'fa-circle-info'
+            }[type] || 'fa-circle-info';
+            el.innerHTML = `<i class="fas ${icon}"></i><span>${message}</span>`;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.classList.add('out');
+                setTimeout(() => el.remove(), 300);
+            }, duration);
+        }
+
+        /* ================================================
+           ЧАСТИЦЫ
+           ================================================ */
+        (function initParticles() {
+            const canvas = document.getElementById('splashCanvas');
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+            function resize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            resize();
+            window.addEventListener('resize', resize);
+            for (let i = 0; i < 80; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    r: Math.random() * 1.8 + 0.3,
+                    vx: (Math.random() - 0.5) * 0.25,
+                    vy: (Math.random() - 0.5) * 0.25,
+                    a: Math.random() * 0.5 + 0.1,
+                    pulse: Math.random() * Math.PI * 2
+                });
+            }
+            function tick() {
+                if (!settings.particles) {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    requestAnimationFrame(tick);
+                    return;
+                }
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                for (const p of particles) {
+                    p.x += p.vx; p.y += p.vy; p.pulse += 0.02;
+                    if (p.x < -10) p.x = canvas.width + 10;
+                    if (p.x > canvas.width + 10) p.x = -10;
+                    if (p.y < -10) p.y = canvas.height + 10;
+                    if (p.y > canvas.height + 10) p.y = -10;
+                    const alpha = p.a * (0.6 + 0.4 * Math.sin(p.pulse));
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fillStyle = settings.accent.replace('#', '').match(/.{2}/g).map(h => parseInt(h, 16)).join(',');
+                    ctx.fillStyle = `rgba(${settings.accent.replace('#', '').match(/.{2}/g).map(h => parseInt(h, 16)).join(',')}, ${alpha})`;
+                    ctx.fill();
+                }
+                requestAnimationFrame(tick);
+            }
+            tick();
+        })();
+
+        /* ================================================
+           ФАЙЛОВАЯ СИСТЕМА (File System Access API)
+           ================================================ */
+        const fsSupported = typeof window.showDirectoryPicker === 'function';
+        let gamesDirHandle = null;
+        const localFileCache = {}; 
+
+        const DB_NAME = 'fortakich_fs_v3';
+        const STORE = 'handles';
+
+        function openDB() {
+            return new Promise((resolve, reject) => {
+                const req = indexedDB.open(DB_NAME, 1);
+                req.onupgradeneeded = () => req.result.createObjectStore(STORE);
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+        async function saveDirHandle(handle) {
+            try {
+                const db = await openDB();
+                const tx = db.transaction(STORE, 'readwrite');
+                tx.objectStore(STORE).put(handle, 'gamesDir');
+                return new Promise(r => tx.oncomplete = r);
+            } catch (e) {}
+        }
+        async function loadDirHandle() {
+            try {
+                const db = await openDB();
+                const tx = db.transaction(STORE, 'readonly');
+                const req = tx.objectStore(STORE).get('gamesDir');
+                return new Promise((resolve) => {
+                    req.onsuccess = () => resolve(req.result || null);
+                    req.onerror = () => resolve(null);
+                });
+            } catch (e) { return null; }
+        }
+        async function clearDirHandle() {
+            try {
+                const db = await openDB();
+                const tx = db.transaction(STORE, 'readwrite');
+                tx.objectStore(STORE).delete('gamesDir');
+                return new Promise(r => tx.oncomplete = r);
+            } catch (e) {}
+        }
+
+        async function ensurePermission(handle) {
+            if (!handle) return false;
+            try {
+                const perm = await handle.queryPermission({ mode: 'read' });
+                if (perm === 'granted') return true;
+                if (perm === 'prompt') {
+                    const req = await handle.requestPermission({ mode: 'read' });
+                    return req === 'granted';
+                }
+            } catch (e) {}
+            return false;
+        }
+
+        async function scanDirectory(handle, pattern, depth = 0) {
+            if (depth > 4) return null;
+            try {
+                for await (const entry of handle.values()) {
+                    if (entry.kind === 'file' && pattern.test(entry.name)) {
+                        return entry;
+                    }
+                }
+                for await (const entry of handle.values()) {
+                    if (entry.kind === 'directory') {
+                        const found = await scanDirectory(entry, pattern, depth + 1);
+                        if (found) return found;
+                    }
+                }
+            } catch (e) {}
+            return null;
+        }
+
+        async function scanAllFiles() {
+            if (!gamesDirHandle) return;
+            const ok = await ensurePermission(gamesDirHandle);
+            if (!ok) return;
+            for (const p of projects) {
+                for (const a of p.actions) {
+                    if (!a.localMatch) continue;
+                    const key = `${p.id}-${a.label}`;
+                    try {
+                        const file = await scanDirectory(gamesDirHandle, a.localMatch);
+                        if (file) localFileCache[key] = file;
+                        else delete localFileCache[key];
+                    } catch (e) { delete localFileCache[key]; }
+                }
+            }
+            if (splashState === 'entered') {
+                renderHero(activeIndex);
+                updateNavFocus();
+            }
+        }
+
+        async function pickFolder() {
+            if (!fsSupported) {
+                toast('Браузер не поддерживает выбор папок. Используйте Chrome, Edge или Opera.', 'error', 5000);
+                return;
+            }
+            try {
+                const handle = await window.showDirectoryPicker({ mode: 'read', id: 'FortGame' });
+                gamesDirHandle = handle;
+                await saveDirHandle(handle);
+                toast(`Папка выбрана: ${handle.name}`, 'success');
+                toast('Сканирую файлы...', 'info', 1500);
+                await scanAllFiles();
+                if (settingsOpen && activeTab === 'files') renderSettingsTab('files');
+                const foundCount = Object.keys(localFileCache).length;
+                if (foundCount > 0) {
+                    toast(`Найдено файлов локально: ${foundCount}`, 'success');
+                } else {
+                    toast('Файлы не найдены. При скачивании будет использован GitHub.', 'warning', 4000);
+                }
+            } catch (e) {
+                if (e.name !== 'AbortError') toast('Не удалось выбрать папку', 'error');
+            }
+        }
+
+        async function handleDownload(gameId, actionIndex) {
+            const project = projects.find(p => p.id === gameId);
+            if (!project) return;
+            const action = project.actions[actionIndex];
+            if (!action) return;
+            const key = `${gameId}-${action.label}`;
+
+            let localFile = localFileCache[key];
+
+            if (!localFile && gamesDirHandle && action.localMatch) {
+                try {
+                    const perm = await gamesDirHandle.queryPermission({ mode: 'read' });
+                    let granted = perm === 'granted';
+                    if (!granted && perm === 'prompt') {
+                        const req = await gamesDirHandle.requestPermission({ mode: 'read' });
+                        granted = req === 'granted';
+                    }
+                    if (granted) {
+                        localFile = await scanDirectory(gamesDirHandle, action.localMatch);
+                        if (localFile) localFileCache[key] = localFile;
+                    }
+                } catch (e) {}
+            }
+
+            if (localFile) {
+                try {
+                    const file = await localFile.getFile();
+                    const url = URL.createObjectURL(file);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = file.name;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    setTimeout(() => URL.revokeObjectURL(url), 5000);
+                    toast(`Загрузка из локальной папки: ${file.name}`, 'success');
+                    sfx.click();
+                    return;
+                } catch (e) {
+                    toast('Ошибка чтения локального файла. Открываю GitHub...', 'error');
+                }
+            }
+
+            if (action.localMatch && !gamesDirHandle) {
+                toast('Файл не найден локально. Открываю GitHub...', 'info', 2500);
+            } else if (action.localMatch && gamesDirHandle) {
+                toast('Файл не найден в выбранной папке. Открываю GitHub...', 'warning', 3000);
+            }
+            sfx.click();
+            window.open(action.href, '_blank', 'noopener,noreferrer');
+        }
+
+        /* ================================================
+           РЕНДЕР HERO
+           ================================================ */
+        function renderHero(index) {
+            const p = projects[index];
+            const hero = document.getElementById('hero');
+            const icon = document.getElementById('heroIcon');
+            const content = document.getElementById('heroContent');
+
+            hero.className = 'hero ' + p.coverClass;
+            const tagsHtml = p.tags.map(t => `<span class="hero-tag ${t.cls}">${t.text}</span>`).join('');
+            
+            const actionsHtml = p.actions.map((a, i) => {
+                if (a.modalAction) {
+                    return `<button class="btn ${a.cls}" data-modal="true">
+                        <i class="${a.icon}"></i> ${a.label}
+                    </button>`;
+                }
+                if (a.localMatch) {
+                    const found = !!localFileCache[`${p.id}-${a.label}`];
+                    return `<button class="btn ${a.cls}" data-action="${i}">
+                        <i class="${a.icon}"></i> ${a.label}
+                        ${found ? '<span class="local-badge"><i class="fas fa-hard-drive"></i>локально</span>' : ''}
+                    </button>`;
+                }
+                return `<a href="${a.href}" target="_blank" rel="noopener noreferrer" class="btn ${a.cls}">
+                    <i class="${a.icon}"></i> ${a.label}
+                </a>`;
+            }).join('');
+
+            icon.className = `fas ${p.icon} hero-cover-icon`;
+            content.innerHTML = `
+                <div class="hero-tags">${tagsHtml}</div>
+                <h1 class="hero-title">${p.title}${p.subtitle ? ` <span class="sub">${p.subtitle}</span>` : ''}</h1>
+                <p class="hero-desc">${p.desc}</p>
+                <div class="hero-actions">${actionsHtml}</div>
+            `;
+
+            content.style.animation = 'none';
+            void content.offsetHeight;
+            content.style.animation = '';
+
+            content.querySelectorAll('.btn[data-action]').forEach(btn => {
+                const idx = parseInt(btn.dataset.action, 10);
+                btn.addEventListener('click', () => handleDownload(p.id, idx));
+                btn.addEventListener('mouseenter', sfx.hover);
+            });
+            content.querySelectorAll('.btn[data-modal]').forEach(btn => {
+                btn.addEventListener('click', () => { openAiModal(); sfx.click(); });
+                btn.addEventListener('mouseenter', sfx.hover);
+            });
+            content.querySelectorAll('.btn[href]').forEach(btn => {
+                btn.addEventListener('mouseenter', sfx.hover);
+            });
+        }
+
+        /* ================================================
+           РЕНДЕР КАРУСЕЛИ
+           ================================================ */
+        function renderCarousel() {
+            const track = document.getElementById('carouselTrack');
+            track.innerHTML = projects.map((p, i) => {
+                const isEssence = p.id === 'essence';
+                return `
+                <div class="game-card" data-index="${i}">
+                    <div class="game-card-bg ${p.coverClass}"></div>
+                    ${isEssence ? `
+                        <div class="pixel-deco"></div>
+                        <div class="pixel-deco p2"></div>
+                        <div class="pixel-deco p3"></div>
+                        <div class="pixel-moon"></div>
+                    ` : ''}
+                    <i class="fas ${p.icon} game-card-icon"></i>
+                    ${p.badge ? `<span class="game-card-badge">${p.badge}</span>` : ''}
+                    <div class="game-card-info">
+                        <h3>${p.title}</h3>
+                        <p>${p.cardSub}</p>
+                    </div>
+                </div>`;
+            }).join('');
+
+            track.querySelectorAll('.game-card').forEach(card => {
+                card.addEventListener('mouseenter', sfx.hover);
+                card.addEventListener('click', () => {
+                    const idx = parseInt(card.dataset.index, 10);
+                    nav.zone = 'carousel';
+                    nav.cardIndex = idx;
+                    if (idx !== activeIndex) {
+                        activeIndex = idx;
+                        sfx.select();
+                        renderHero(idx);
+                        updateActiveCard();
+                    } else {
+                        sfx.click();
+                    }
+                    updateNavFocus();
+                });
+            });
+        }
+
+        function updateActiveCard() {
+            document.querySelectorAll('.game-card').forEach((c, i) => {
+                c.classList.toggle('active', i === activeIndex);
+            });
+        }
+
+        /* ================================================
+           ФОКУС
+           ================================================ */
+        function updateNavFocus() {
+            if (settingsOpen || aiModalOpen) return;
+            document.querySelectorAll('.kb-focus').forEach(el => el.classList.remove('kb-focus'));
+            if (nav.zone === 'carousel') {
+                const card = document.querySelector(`.game-card[data-index="${nav.cardIndex}"]`);
+                if (card) {
+                    card.classList.add('kb-focus');
+                    card.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+                }
+                if (nav.cardIndex !== activeIndex) {
+                    activeIndex = nav.cardIndex;
+                    renderHero(activeIndex);
+                    updateActiveCard();
+                }
+            } else if (nav.zone === 'actions') {
+                const btns = document.querySelectorAll('.hero-actions .btn');
+                if (btns[nav.actionIndex]) btns[nav.actionIndex].classList.add('kb-focus');
+            } else if (nav.zone === 'theme') {
+                document.getElementById('themeToggle').classList.add('kb-focus');
+            } else if (nav.zone === 'settings') {
+                document.getElementById('settingsBtn').classList.add('kb-focus');
+            }
+        }
+
+        function moveFocus(direction) {
+            const totalCards = projects.length;
+            const actionsCount = projects[activeIndex].actions.length;
+            if (nav.zone === 'settings') {
+                if (direction === 'down') { nav.zone = 'theme'; sfx.nav(); updateNavFocus(); }
+                return;
+            }
+            if (nav.zone === 'theme') {
+                if (direction === 'down') { nav.zone = 'carousel'; nav.cardIndex = activeIndex; sfx.nav(); updateNavFocus(); }
+                else if (direction === 'left' || direction === 'right') { nav.zone = 'settings'; sfx.nav(); updateNavFocus(); }
+                return;
+            }
+            if (nav.zone === 'carousel') {
+                if (direction === 'left') {
+                    const next = Math.max(0, nav.cardIndex - 1);
+                    if (next !== nav.cardIndex) { nav.cardIndex = next; sfx.nav(); } else sfx.hover();
+                } else if (direction === 'right') {
+                    const next = Math.min(totalCards - 1, nav.cardIndex + 1);
+                    if (next !== nav.cardIndex) { nav.cardIndex = next; sfx.nav(); } else sfx.hover();
+                } else if (direction === 'up') {
+                    nav.zone = 'theme'; nav.cardIndex = activeIndex; sfx.nav();
+                } else if (direction === 'down') {
+                    nav.zone = 'actions'; nav.actionIndex = 0; sfx.nav();
+                }
+                updateNavFocus();
+            } else if (nav.zone === 'actions') {
+                if (direction === 'left') {
+                    const next = Math.max(0, nav.actionIndex - 1);
+                    if (next !== nav.actionIndex) { nav.actionIndex = next; sfx.nav(); } else sfx.hover();
+                } else if (direction === 'right') {
+                    const next = Math.min(actionsCount - 1, nav.actionIndex + 1);
+                    if (next !== nav.actionIndex) { nav.actionIndex = next; sfx.nav(); } else sfx.hover();
+                } else if (direction === 'up' || direction === 'down') {
+                    nav.zone = 'carousel'; nav.cardIndex = activeIndex; sfx.nav();
+                }
+                updateNavFocus();
+            }
+        }
+
+        function activateFocus() {
+            if (nav.zone === 'theme') { document.getElementById('themeToggle').click(); }
+            else if (nav.zone === 'settings') { openSettings(); }
+            else if (nav.zone === 'carousel') {
+                nav.zone = 'actions'; nav.actionIndex = 0; sfx.select(); updateNavFocus();
+            } else if (nav.zone === 'actions') {
+                const btns = document.querySelectorAll('.hero-actions .btn');
+                if (btns[nav.actionIndex]) { sfx.click(); btns[nav.actionIndex].click(); }
+            }
+        }
+
+        function goBack() {
+            if (nav.zone === 'actions' || nav.zone === 'theme' || nav.zone === 'settings') {
+                nav.zone = 'carousel'; nav.cardIndex = activeIndex; sfx.back(); updateNavFocus();
+            }
+        }
+
+        /* ================================================
+           AI МОДАЛЬНОЕ ОКНО
+           ================================================ */
+        let aiModalOpen = false;
+        const aiModalOverlay = document.getElementById('aiModalOverlay');
+        const aiModalClose = document.getElementById('aiModalClose');
+
+        function openAiModal() {
+            aiModalOpen = true;
+            aiModalOverlay.classList.add('open');
+        }
+        function closeAiModal() {
+            aiModalOpen = false;
+            aiModalOverlay.classList.remove('open');
+            sfx.back();
+            updateNavFocus();
+        }
+        aiModalClose.addEventListener('click', closeAiModal);
+        aiModalOverlay.addEventListener('click', (e) => {
+            if (e.target === aiModalOverlay) closeAiModal();
         });
 
-        // === Анимация появления секций при прокрутке (Intersection Observer) ===
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('revealed');
-                    observer.unobserve(entry.target);
-                }
-            });
-        }, { threshold: 0.1 });
+        /* ================================================
+           НАСТРОЙКИ — UI
+           ================================================ */
+        let settingsOpen = false;
+        let activeTab = 'appearance';
 
-        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        const settingsOverlay = document.getElementById('settingsOverlay');
+        const settingsBtn = document.getElementById('settingsBtn');
+
+        function openSettings() {
+            settingsOpen = true;
+            settingsOverlay.classList.add('open');
+            renderSettingsTab('appearance');
+            sfx.click();
+        }
+        function closeSettings() {
+            settingsOpen = false;
+            settingsOverlay.classList.remove('open');
+            sfx.back();
+            updateNavFocus();
+        }
+
+        function renderSettingsTab(tab) {
+            activeTab = tab;
+            const container = document.getElementById('settingsContent');
+            if (!container) return;
+            document.querySelectorAll('.settings-tab').forEach(t => {
+                t.classList.toggle('active', t.dataset.tab === tab);
+            });
+            if (tab === 'appearance') container.innerHTML = renderAppearanceTab();
+            else if (tab === 'sound') container.innerHTML = renderSoundTab();
+            else if (tab === 'effects') container.innerHTML = renderEffectsTab();
+            else if (tab === 'files') container.innerHTML = renderFilesTab();
+            else if (tab === 'system') container.innerHTML = renderSystemTab();
+            bindSettingsEvents();
+        }
+
+        function renderAppearanceTab() {
+            return `
+                <h2 class="settings-section-title">Внешний вид</h2>
+                <div class="settings-row">
+                    <div class="settings-row-info">
+                        <div class="settings-row-title">Тема</div>
+                        <div class="settings-row-desc">Светлая или тёмная тема интерфейса</div>
+                    </div>
+                    <div class="settings-control" style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                        <button class="settings-btn ${settings.theme === 'dark' ? '' : 'secondary'}" data-theme="dark">
+                            <i class="fas fa-moon"></i> Тёмная
+                        </button>
+                        <button class="settings-btn ${settings.theme === 'light' ? '' : 'secondary'}" data-theme="light">
+                            <i class="fas fa-sun"></i> Светлая
+                        </button>
+                    </div>
+                </div>
+                <div class="settings-row">
+                    <div class="settings-row-info">
+                        <div class="settings-row-title">Акцентный цвет</div>
+                        <div class="settings-row-desc">Цвет кнопок, ссылок и подсветки</div>
+                    </div>
+                    <div class="settings-control">
+                        <div class="accent-grid">
+                            ${accents.map(a => `
+                                <div class="accent-swatch ${settings.accent === a.accent ? 'selected' : ''}"
+                                     data-accent="${a.accent}"
+                                     style="background:${a.accent};color:${a.accent}"
+                                     title="${a.name}"></div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderSoundTab() {
+            return `
+                <h2 class="settings-section-title">Звук</h2>
+                <div class="settings-row">
+                    <div class="settings-row-info">
+                        <div class="settings-row-title">Звуки интерфейса</div>
+                        <div class="settings-row-desc">Клики, наведение, переходы</div>
+                    </div>
+                    <div class="settings-control">
+                        <div class="toggle ${settings.soundEnabled ? 'on' : ''}" data-toggle="soundEnabled"></div>
+                    </div>
+                </div>
+                <div class="settings-row">
+                    <div class="settings-row-info">
+                        <div class="settings-row-title">Общая громкость</div>
+                        <div class="settings-row-desc">${Math.round(settings.masterVolume * 100)}%</div>
+                    </div>
+                    <div class="settings-control">
+                        <input type="range" class="settings-slider" min="0" max="1" step="0.01"
+                               value="${settings.masterVolume}" data-slider="masterVolume">
+                    </div>
+                </div>
+                <div class="settings-row">
+                    <div class="settings-row-info">
+                        <div class="settings-row-title">Громкость интро</div>
+                        <div class="settings-row-desc">${Math.round(settings.introVolume * 100)}%</div>
+                    </div>
+                    <div class="settings-control">
+                        <input type="range" class="settings-slider" min="0" max="1" step="0.01"
+                               value="${settings.introVolume}" data-slider="introVolume">
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderEffectsTab() {
+            return `
+                <h2 class="settings-section-title">Эффекты</h2>
+                <div class="settings-row">
+                    <div class="settings-row-info">
+                        <div class="settings-row-title">Частицы</div>
+                        <div class="settings-row-desc">Анимированные частицы на заставке</div>
+                    </div>
+                    <div class="settings-control">
+                        <div class="toggle ${settings.particles ? 'on' : ''}" data-toggle="particles"></div>
+                    </div>
+                </div>
+                <div class="settings-row">
+                    <div class="settings-row-info">
+                        <div class="settings-row-title">Анимации</div>
+                        <div class="settings-row-desc">Плавные переходы и движения (для слабых ПК)</div>
+                    </div>
+                    <div class="settings-control">
+                        <div class="toggle ${settings.animations ? 'on' : ''}" data-toggle="animations"></div>
+                    </div>
+                </div>
+                <div class="settings-row">
+                    <div class="settings-row-info">
+                        <div class="settings-row-title">Размытие фона</div>
+                        <div class="settings-row-desc">Backdrop-фильтры (может влиять на FPS)</div>
+                    </div>
+                    <div class="settings-control">
+                        <div class="toggle ${settings.blurEffects ? 'on' : ''}" data-toggle="blurEffects"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderFilesTab() {
+            const folderName = gamesDirHandle ? gamesDirHandle.name : 'не выбрана';
+            let statusHtml = '';
+            if (gamesDirHandle) {
+                for (const p of projects) {
+                    for (const a of p.actions) {
+                        if (!a.localMatch) continue;
+                        const found = !!localFileCache[`${p.id}-${a.label}`];
+                        statusHtml += `
+                            <div class="file-status ${found ? 'found' : 'missing'}">
+                                <i class="fas ${found ? 'fa-circle-check' : 'fa-circle-minus'}"></i>
+                                <span>${p.title} · ${a.shortLabel || a.label}: ${found ? 'найден' : 'не найден'}</span>
+                            </div>
+                        `;
+                    }
+                }
+            }
+            return `
+                <h2 class="settings-section-title">Локальные файлы</h2>
+                <p style="color: var(--text-dim); margin-bottom: 1.5rem; font-size: 0.88rem; line-height: 1.6;">
+                    Выберите папку с играми — при нажатии «Скачать» сайт сначала проверит наличие файла локально,
+                    и если найдёт, скачает его без обращения к GitHub (мгновенно).
+                </p>
+                ${!fsSupported ? `
+                    <div class="file-status missing" style="margin-bottom: 1rem;">
+                        <i class="fas fa-triangle-exclamation"></i>
+                        <span>Браузер не поддерживает File System Access API. Откройте сайт в Chrome, Edge или Opera.</span>
+                    </div>
+                ` : ''}
+                <div class="settings-row">
+                    <div class="settings-row-info">
+                        <div class="settings-row-title">Папка с играми</div>
+                        <div class="settings-row-desc">${folderName}</div>
+                    </div>
+                    <div class="settings-control" style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                        <button class="settings-btn" data-action="pick-folder" ${!fsSupported ? 'disabled' : ''}>
+                            <i class="fas fa-folder-open"></i> ${gamesDirHandle ? 'Сменить' : 'Выбрать'}
+                        </button>
+                        ${gamesDirHandle ? `
+                            <button class="settings-btn secondary" data-action="rescan">
+                                <i class="fas fa-sync"></i> Обновить
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+                ${gamesDirHandle ? `
+                    <div style="margin-top: 1.5rem;">
+                        <div class="settings-row-title" style="margin-bottom: 0.75rem;font-size:0.9rem;">Статус файлов</div>
+                        ${statusHtml || '<div class="file-status missing"><i class="fas fa-circle-info"></i><span>Нет доступных для поиска файлов</span></div>'}
+                    </div>
+                ` : ''}
+            `;
+        }
+
+        function renderSystemTab() {
+            return `
+                <h2 class="settings-section-title">Система</h2>
+                <div class="settings-row">
+                    <div class="settings-row-info">
+                        <div class="settings-row-title">Версия</div>
+                        <div class="settings-row-desc">FortGame • v3.1</div>
+                    </div>
+                </div>
+                <div class="settings-row">
+                    <div class="settings-row-info">
+                        <div class="settings-row-title">Браузер</div>
+                        <div class="settings-row-desc">${navigator.userAgent.split(') ')[0]})</div>
+                    </div>
+                </div>
+                <div class="settings-row">
+                    <div class="settings-row-info">
+                        <div class="settings-row-title">Локальные файлы</div>
+                        <div class="settings-row-desc">${fsSupported ? '✓ Поддерживаются' : '✕ Не поддерживаются'}</div>
+                    </div>
+                </div>
+                <div class="settings-row">
+                    <div class="settings-row-info">
+                        <div class="settings-row-title">Сбросить настройки</div>
+                        <div class="settings-row-desc">Вернуть все параметры к значениям по умолчанию (папка сохранится)</div>
+                    </div>
+                    <div class="settings-control">
+                        <button class="settings-btn danger" data-action="reset">
+                            <i class="fas fa-rotate-left"></i> Сбросить
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function bindSettingsEvents() {
+            const container = document.getElementById('settingsContent');
+            if (!container) return;
+
+            container.querySelectorAll('[data-theme]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    settings.theme = btn.dataset.theme;
+                    saveSettings(); applySettings(); renderSettingsTab(activeTab); sfx.click();
+                });
+            });
+            container.querySelectorAll('[data-accent]').forEach(sw => {
+                sw.addEventListener('click', () => {
+                    const a = accents.find(x => x.accent === sw.dataset.accent);
+                    if (a) {
+                        settings.accent = a.accent;
+                        settings.accentStrong = a.strong;
+                        settings.accentGlow = a.glow;
+                        saveSettings(); applySettings(); renderSettingsTab(activeTab); sfx.click();
+                    }
+                });
+            });
+            container.querySelectorAll('[data-toggle]').forEach(t => {
+                t.addEventListener('click', () => {
+                    settings[t.dataset.toggle] = !settings[t.dataset.toggle];
+                    saveSettings(); applySettings(); renderSettingsTab(activeTab); sfx.click();
+                });
+            });
+            container.querySelectorAll('[data-slider]').forEach(s => {
+                s.addEventListener('input', () => {
+                    const key = s.dataset.slider;
+                    settings[key] = parseFloat(s.value);
+                    const desc = s.closest('.settings-row').querySelector('.settings-row-desc');
+                    if (desc) desc.textContent = `${Math.round(settings[key] * 100)}%`;
+                    saveSettings(); applySettings();
+                });
+                s.addEventListener('change', () => sfx.hover());
+            });
+            container.querySelectorAll('[data-action]').forEach(b => {
+                b.addEventListener('click', async () => {
+                    const action = b.dataset.action;
+                    if (action === 'pick-folder') {
+                        await pickFolder();
+                    } else if (action === 'rescan') {
+                        toast('Сканирование...', 'info', 1200);
+                        await scanAllFiles();
+                        if (activeTab === 'files') renderSettingsTab('files');
+                        toast('Сканирование завершено', 'success');
+                    } else if (action === 'reset') {
+                        settings = { ...defaultSettings };
+                        saveSettings(); applySettings(); renderSettingsTab('system');
+                        toast('Настройки сброшены', 'success');
+                    }
+                    sfx.click();
+                });
+            });
+        }
+
+        settingsBtn.addEventListener('click', openSettings);
+        settingsBtn.addEventListener('mouseenter', sfx.hover);
+        settingsOverlay.addEventListener('click', (e) => {
+            if (e.target === settingsOverlay) closeSettings();
+        });
+        document.querySelectorAll('.settings-tab').forEach(tab => {
+            tab.addEventListener('click', () => { renderSettingsTab(tab.dataset.tab); sfx.hover(); });
+            tab.addEventListener('mouseenter', sfx.hover);
+        });
+
+        /* ================================================
+           ЗАСТАВКА
+           ================================================ */
+        const splash = document.getElementById('splash');
+        const splashBtn = document.getElementById('splashEnterBtn');
+        const splashBtnText = document.getElementById('splashBtnText');
+        const splashHint = document.getElementById('splashHint');
+        const splashFlash = document.getElementById('splashFlash');
+        const mainWrap = document.getElementById('mainWrap');
+
+        function startIntro() {
+            if (splashState !== 'waiting') return;
+            splashState = 'intro';
+            splashFlash.classList.remove('fire');
+            void splashFlash.offsetWidth;
+            splashFlash.classList.add('fire');
+            splash.classList.add('intro-playing');
+            splashBtn.disabled = true;
+            splashBtnText.textContent = 'Загрузка...';
+            splashHint.innerHTML = '<span class="desktop-hint">Нажмите, чтобы пропустить</span>';
+            playSound('intro');
+            setTimeout(() => { if (splashState === 'intro') finishIntro(); }, 2500); // Чуть дольше для анимации линий
+        }
+        function finishIntro() {
+            if (splashState !== 'intro') return;
+            splashState = 'ready';
+            splash.classList.remove('intro-playing');
+            splash.classList.add('intro-done');
+            splashBtn.disabled = false;
+            splashBtnText.textContent = 'Войти в библиотеку';
+            splashHint.innerHTML = '<span class="desktop-hint"><kbd>Enter</kbd> — войти</span>';
+            const introAudio = audioCache.intro;
+            if (introAudio) { try { introAudio.pause(); introAudio.currentTime = 0; } catch (e) {} }
+            playSound('select');
+        }
+        function enterLibrary() {
+            if (splashState !== 'ready' && splashState !== 'intro') return;
+            splashState = 'entering';
+            playSound('launch');
+            const introAudio = audioCache.intro;
+            if (introAudio) { try { introAudio.pause(); introAudio.currentTime = 0; } catch (e) {} }
+            splash.classList.add('hidden');
+            mainWrap.classList.add('visible');
+            setTimeout(() => {
+                splash.style.display = 'none';
+                splashState = 'entered';
+                updateNavFocus();
+            }, 800);
+        }
+
+        splashBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (splashState === 'waiting') startIntro();
+            else if (splashState === 'intro') finishIntro();
+            else if (splashState === 'ready') enterLibrary();
+        });
+        splashBtn.addEventListener('mouseenter', () => { if (!splashBtn.disabled) sfx.hover(); });
+        splash.addEventListener('click', () => {
+            if (splashState === 'waiting') startIntro();
+            else if (splashState === 'intro') finishIntro();
+        });
+
+        /* ================================================
+           КЛАВИАТУРА
+           ================================================ */
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey || e.altKey || e.metaKey) return;
+
+            if (aiModalOpen) {
+                if (e.key === 'Escape' || e.key === 'Backspace') {
+                    e.preventDefault();
+                    closeAiModal();
+                }
+                return;
+            }
+
+            if (settingsOpen) {
+                if (e.key === 'Escape' || e.key === 'Backspace') {
+                    e.preventDefault();
+                    closeSettings();
+                }
+                return;
+            }
+
+            if (splashState !== 'entered') {
+                if (['F5', 'F12', 'Tab'].includes(e.key)) return;
+                e.preventDefault();
+                if (splashState === 'waiting') startIntro();
+                else if (splashState === 'intro') finishIntro();
+                else if (splashState === 'ready') enterLibrary();
+                return;
+            }
+
+            const key = e.key.toLowerCase();
+            let handled = true;
+            if (key === 'arrowleft' || key === 'a' || key === 'ф') moveFocus('left');
+            else if (key === 'arrowright' || key === 'd' || key === 'в') moveFocus('right');
+            else if (key === 'arrowup' || key === 'w' || key === 'ц') moveFocus('up');
+            else if (key === 'arrowdown' || key === 's' || key === 'ы') moveFocus('down');
+            else if (key === 'enter' || key === ' ') activateFocus();
+            else if (key === 'escape' || key === 'backspace') goBack();
+            else if (key === 'o' || key === 'щ') openSettings();
+            else handled = false;
+            if (handled) e.preventDefault();
+        });
+
+        /* ================================================
+           ГЕЙМПАД
+           ================================================ */
+        const gamepadState = {};
+        window.addEventListener('gamepadconnected', (e) => {
+            console.log('🎮 Геймпад подключён:', e.gamepad.id);
+            toast('Геймпад подключён', 'success', 2000);
+        });
+        function pollGamepads() {
+            const gamepads = navigator.getGamepads ? navigator.getGamepads() : [];
+            for (let i = 0; i < gamepads.length; i++) {
+                const gp = gamepads[i];
+                if (!gp) continue;
+                const T = 0.6;
+                const state = {
+                    up:    (gp.buttons[12] && gp.buttons[12].pressed) || (gp.axes[1] !== undefined && gp.axes[1] < -T),
+                    down:  (gp.buttons[13] && gp.buttons[13].pressed) || (gp.axes[1] !== undefined && gp.axes[1] >  T),
+                    left:  (gp.buttons[14] && gp.buttons[14].pressed) || (gp.axes[0] !== undefined && gp.axes[0] < -T),
+                    right: (gp.buttons[15] && gp.buttons[15].pressed) || (gp.axes[0] !== undefined && gp.axes[0] >  T),
+                    a: gp.buttons[0] && gp.buttons[0].pressed,
+                    b: gp.buttons[1] && gp.buttons[1].pressed,
+                    start: gp.buttons[9] && gp.buttons[9].pressed
+                };
+                const prev = gamepadState[i] || {};
+
+                if (state.start && !prev.start) {
+                    if (aiModalOpen) closeAiModal();
+                    else if (settingsOpen) closeSettings();
+                    else if (splashState === 'entered') openSettings();
+                }
+                if (settingsOpen || aiModalOpen) { gamepadState[i] = state; continue; }
+
+                if (state.a && !prev.a) {
+                    if (splashState === 'waiting') startIntro();
+                    else if (splashState === 'intro') finishIntro();
+                    else if (splashState === 'ready') enterLibrary();
+                    else activateFocus();
+                }
+                if (state.b && !prev.b) {
+                    if (splashState === 'entered') goBack();
+                }
+                if (splashState === 'entered') {
+                    if (state.up && !prev.up) moveFocus('up');
+                    if (state.down && !prev.down) moveFocus('down');
+                    if (state.left && !prev.left) moveFocus('left');
+                    if (state.right && !prev.right) moveFocus('right');
+                }
+                gamepadState[i] = state;
+            }
+            requestAnimationFrame(pollGamepads);
+        }
+        requestAnimationFrame(pollGamepads);
+
+        /* ================================================
+           СТРЕЛКИ КАРУСЕЛИ / ТЕМА
+           ================================================ */
+        document.getElementById('scrollLeft').addEventListener('click', () => {
+            document.getElementById('carouselTrack').scrollBy({ left: -380, behavior: 'smooth' });
+            sfx.click();
+        });
+        document.getElementById('scrollRight').addEventListener('click', () => {
+            document.getElementById('carouselTrack').scrollBy({ left: 380, behavior: 'smooth' });
+            sfx.click();
+        });
+
+        const themeToggle = document.getElementById('themeToggle');
+        themeToggle.addEventListener('click', () => {
+            settings.theme = settings.theme === 'light' ? 'dark' : 'light';
+            saveSettings();
+            applySettings();
+            sfx.click();
+            if (settingsOpen && activeTab === 'appearance') renderSettingsTab('appearance');
+        });
+        themeToggle.addEventListener('mouseenter', sfx.hover);
+
+        /* ================================================
+           ИНИЦИАЛИЗАЦИЯ
+           ================================================ */
+        (async function init() {
+            loadSettings();
+            applySettings();
+            renderCarousel();
+            renderHero(0);
+            updateActiveCard();
+
+            if (fsSupported) {
+                try {
+                    const handle = await loadDirHandle();
+                    if (handle) {
+                        gamesDirHandle = handle;
+                        const perm = await handle.queryPermission({ mode: 'read' });
+                        if (perm === 'granted') {
+                            scanAllFiles();
+                        }
+                    }
+                } catch (e) {}
+            }
+        })();
     </script>
 </body>
 </html>
